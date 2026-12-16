@@ -11,7 +11,42 @@ import { useAddToCart } from '../cart/useAddToCart'
 import { WishButton } from '../wishlist/WishButton'
 
 const TINTS = ['bg-tinte', 'bg-tinte-2'] as const
-const TILTS = [0, -4, 5, -3, 6, -5]
+/** Formas de la marca que acompañan a cada producto (rotan por posición). */
+function CardShape({ variant }: { variant: number }) {
+  const common =
+    'pointer-events-none absolute text-cobalto/25 transition-transform duration-700 ease-[var(--ease-spring)]'
+  if (variant === 0) {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        className={`${common} top-[30%] left-[9%] size-6 group-hover:rotate-45`}
+        aria-hidden="true"
+      >
+        <path
+          d="M12 2c.6 5 2.9 7.4 8 8-5.1.6-7.4 3-8 8-.6-5-2.9-7.4-8-8 5.1-.6 7.4-3 8-8Z"
+          fill="currentColor"
+        />
+      </svg>
+    )
+  }
+  if (variant === 1) {
+    return (
+      <span
+        className={`${common} top-[34%] right-[9%] size-5 rounded-full border-[3px] border-current group-hover:-translate-y-2`}
+        aria-hidden="true"
+      />
+    )
+  }
+  return (
+    <svg
+      viewBox="0 0 40 20"
+      className={`${common} top-[32%] left-[7%] w-9 group-hover:translate-x-1`}
+      aria-hidden="true"
+    >
+      <path d="M8 18h24a6 6 0 0 0 0-12 8 8 0 0 0-15-2A7 7 0 0 0 8 18Z" fill="currentColor" />
+    </svg>
+  )
+}
 
 export function ProductCard({ product, index }: { product: Product; index: number }) {
   const imageRef = useRef<HTMLImageElement>(null)
@@ -40,12 +75,22 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
         whileHover={{ y: -10 }}
         transition={{ type: 'spring', stiffness: 300, damping: 18 }}
       >
+        {/* Escenario: luz interior, halo, podio y sombra de contacto para dar volumen. */}
         <span
-          className="absolute inset-x-[18%] bottom-[14%] h-5 rounded-[50%] bg-noche/20 blur-[9px] transition-[opacity,transform] duration-300 group-hover:scale-x-75 group-hover:opacity-60"
+          className="absolute inset-0 rounded-[40px] shadow-[inset_0_2px_0_rgba(255,255,255,0.55),inset_0_-24px_40px_rgba(16,26,56,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),inset_0_-24px_40px_rgba(0,0,0,0.18)]"
           aria-hidden="true"
         />
         <span
-          className="absolute top-[8%] left-[10%] h-1/3 w-1/2 rounded-full bg-superficie/60 blur-2xl"
+          className="absolute top-[12%] left-1/2 size-[66%] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_50%_40%,var(--color-superficie)_0%,transparent_68%)] opacity-90"
+          aria-hidden="true"
+        />
+        <CardShape variant={index % 3} />
+        <span
+          className="absolute bottom-[13%] left-1/2 h-[17%] w-[70%] -translate-x-1/2 rounded-[50%] bg-[linear-gradient(180deg,var(--color-superficie)_0%,var(--color-tinte-fuerte)_100%)] shadow-[0_14px_22px_rgba(16,26,56,0.14),inset_0_-5px_10px_rgba(16,26,56,0.08)]"
+          aria-hidden="true"
+        />
+        <span
+          className="absolute bottom-[19%] left-1/2 h-[6%] w-[50%] -translate-x-1/2 rounded-[50%] bg-[rgba(10,16,40,0.26)] blur-[7px] transition-[opacity,transform] duration-500 group-hover:scale-x-75 group-hover:opacity-50"
           aria-hidden="true"
         />
         <img
@@ -55,8 +100,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
           loading="lazy"
           width={300}
           height={300}
-          className="absolute -top-[9%] left-[6%] w-[88%] object-contain drop-shadow-[0_16px_18px_rgba(16,26,56,0.18)] transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-translate-y-3 group-hover:scale-[1.07] group-hover:-rotate-6"
-          style={{ rotate: `${TILTS[index % TILTS.length] ?? 0}deg` }}
+          className="absolute bottom-[11%] left-1/2 aspect-square w-[80%] -translate-x-1/2 object-contain object-bottom drop-shadow-[0_12px_14px_rgba(16,26,56,0.2)] transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-translate-y-4 group-hover:scale-[1.05]"
         />
         {discount > 0 ? (
           <span className="absolute top-4 left-4 rounded-full bg-amarillo text-noche px-3 py-1 text-[15px] font-bold">
