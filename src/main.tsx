@@ -24,3 +24,13 @@ createRoot(root).render(
     </QueryClientProvider>
   </StrictMode>,
 )
+
+// Retira la pantalla de carga cuando la app ya pintó (mínimo ~0,7 s para que no parpadee).
+const splash = document.getElementById('carga')
+if (splash) {
+  const wait = Math.max(0, 700 - performance.now())
+  window.setTimeout(() => {
+    splash.classList.add('fuera')
+    window.setTimeout(() => splash.remove(), 600)
+  }, wait)
+}

@@ -94,9 +94,10 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
   return (
     <motion.article
       className="group relative h-full"
-      initial={{ opacity: 0, y: 28 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 24, delay: (index % 12) * 0.04 }}
+      initial={{ opacity: 0, y: 48, scale: 0.96 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ type: 'spring', stiffness: 200, damping: 22, delay: (index % 4) * 0.07 }}
       onPointerEnter={prefetch}
       onFocus={prefetch}
     >

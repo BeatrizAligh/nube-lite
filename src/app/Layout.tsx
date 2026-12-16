@@ -1,6 +1,7 @@
 import { Outlet, ScrollRestoration } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { Bruma } from '../components/Bruma'
+import { Reveal } from '../components/Reveal'
 import { FlyLayer } from '../components/FlyLayer'
 import { Header } from '../components/Header'
 import { Isotype } from '../components/Isotype'
@@ -9,7 +10,7 @@ import { CartDrawer } from '../features/cart/CartDrawer'
 function Footer() {
   return (
     <footer className="relative mt-10 overflow-hidden bg-noche text-white">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:px-6 md:grid-cols-[1fr_auto]">
+      <Reveal className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:px-6 md:grid-cols-[1fr_auto]">
         <div>
           <div className="flex items-center gap-3">
             <Isotype className="h-8 w-14 text-amarillo" />
@@ -28,7 +29,7 @@ function Footer() {
           </p>
         </div>
         <Bruma still pose="saludo" className="mx-auto w-40 md:w-52" />
-      </div>
+      </Reveal>
     </footer>
   )
 }
