@@ -2,6 +2,8 @@ import { Outlet, ScrollRestoration } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { Bruma } from '../components/Bruma'
 import { BrumaPeek } from '../components/BrumaPeek'
+import { ParallaxSky } from '../components/ParallaxSky'
+import { ChatBruma } from '../features/chat/ChatBruma'
 import { CloudDivider } from '../components/CloudDivider'
 import { Reveal } from '../components/Reveal'
 import { useSplash } from './useSplash'
@@ -46,6 +48,7 @@ export function Layout() {
   useSplash()
   return (
     <div className="flex min-h-dvh flex-col">
+      <ParallaxSky />
       <a
         href="#contenido"
         className="sr-only rounded-full bg-noche px-5 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[90]"
@@ -60,6 +63,7 @@ export function Layout() {
       <CartDrawer />
       <FlyLayer />
       <BrumaPeek />
+      <ChatBruma />
       <Toaster
         position="top-center"
         offset={96}
