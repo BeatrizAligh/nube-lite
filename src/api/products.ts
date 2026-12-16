@@ -1,0 +1,86 @@
+import { request } from './client'
+import type {
+  CatalogQuery,
+  CatalogResult,
+  Category,
+  Product,
+  ProductPage,
+  SortOption,
+} from './types'
+
+export const PAGE_SIZE = 12
+
+const FIELDS = 'title,price,discountPercentage,rating,stock,thumbnail,category,brand'
+
+const SORT_PARAMS: Record<SortOption, { sortBy: string; order: 'asc' | 'desc' } | null> = {
+  relevancia: null,
+  'precio-asc': { sortBy: 'price', order: 'asc' },
+  'precio-desc': { sortBy: 'price', order: 'desc' },
+  calificacion: { sortBy: 'rating', order: 'desc' },
+}
+
+function sortLocally(products: Product[], sort: SortOption): Product[] {
+  const params = SORT_PARAMS[sort]
+  if (!params) return products
+  const key = params.sortBy === 'price' ? 'price' : 'rating'
+  const dir = params.order === 'asc' ? 1 : -1
+  return [...products].sort((a, b) => (a[key] - b[key]) * dir)
+}
+
+function matches(product: Product, q: string): boolean {
+  const needle = q.toLocaleLowerCase('es')
+  return (
+    product.title.toLocaleLowerCase('es').includes(needle) ||
+    product.description.toLocaleLowerCase('es').includes(needle)
+  )
+}
+
+/**
+ * DummyJSON no permite combinar búsqueda y categoría en una sola petición.
+ * - Sin categoría: /products o /products/search, paginado y ordenado en el servidor.
+ * - Con categoría: se trae la categoría completa (máx. ~30 productos) y se filtra,
+ *   ordena y pagina en el cliente. Así la combinación siempre es correcta.
+ */
+export async function fetchCatalog(query: CatalogQuery, signal?: AbortSignal): Promise<CatalogResult> {
+  const { q, category, sort, page } = query
+  const skip = (page - 1) * PAGE_SIZE
+  const params = new URLSearchParams()
+
+  if (category) {
+    params.set('limit', '0')
+    const data = await request<ProductPage>(
+      `/products/category/${encodeURIComponent(category)}?${params.toString()}`,
+      { signal },
+    )
+    const filtered = sortLocally(q ? data.products.filter((p) => matches(p, q)) : data.products, sort)
+    return {
+      products: filtered.slice(skip, skip + PAGE_SIZE),
+      total: filtered.length,
+      pages: Math.max(1, Math.ceil(filtered.length / PAGE_SIZE)),
+    }
+  }
+
+  params.set('limit', String(PAGE_SIZE))
+  params.set('skip', String(skip))
+  params.set('select', FIELDS)
+  const sortParams = SORT_PARAMS[sort]
+  if (sortParams) {
+    params.set('sortBy', sortParams.sortBy)
+    params.set('order', sortParams.order)
+  }
+  const path = q ? `/products/search?q=${encodeURIComponent(q)}&` : '/products?'
+  const data = await request<ProductPage>(`${path}${params.toString()}`, { signal })
+  return {
+    products: data.products,
+    total: data.total,
+    pages: Math.max(1, Math.ceil(data.total / PAGE_SIZE)),
+  }
+}
+
+export function fetchCategories(signal?: AbortSignal): Promise<Category[]> {
+  return request<Category[]>('/products/categories', { signal })
+}
+
+export function fetchProduct(id: number, signal?: AbortSignal): Promise<Product> {
+  return request<Product>(`/products/${id}`, { signal })
+}
