@@ -19,8 +19,12 @@ test('detalle inexistente muestra 404 con enlace al catálogo', async ({ page })
   await expect(page).toHaveURL(/\/productos$/)
 })
 
-test('compra completa: agregar, validar y confirmar', async ({ page }) => {
-  await page.goto('/productos/1')
+test('compra completa: buscar, agregar, validar y confirmar', async ({ page }) => {
+  await page.goto('/productos')
+  await page.getByLabel('Buscar productos').fill('mascara')
+  await expect(page).toHaveURL(/q=mascara/)
+  await page.getByRole('link', { name: /Essence Mascara Lash Princess/ }).click()
+  await expect(page).toHaveURL(/\/productos\/1$/)
   await page.getByRole('button', { name: 'Agregar una unidad' }).click()
   await page.getByRole('button', { name: 'Agregar al carrito' }).click()
   await expect(page.getByRole('button', { name: /Abrir tu carrito, 2 unidades/ })).toBeVisible()
@@ -88,4 +92,43 @@ test('escribir y elegir una categoría enseguida aplica ambas cosas', async ({ p
   await expect(page).toHaveURL(/categoria=home-decoration/)
   await page.waitForTimeout(600)
   await expect(page).toHaveURL(/categoria=home-decoration/)
+})
+
+test('«Todo» justo después de escribir limpia el campo y la búsqueda', async ({ page }) => {
+  await page.goto('/productos')
+  const input = page.getByLabel('Buscar productos')
+  await input.fill('mochila')
+  await page
+    .getByRole('group', { name: 'Filtrar por categoría' })
+    .getByRole('button', { name: 'Todo' })
+    .click()
+  await page.waitForTimeout(600)
+  await expect(input).toHaveValue('')
+  await expect(page).not.toHaveURL(/q=/)
+})
+
+test('el pedido solo envía productos y cantidades, sin datos personales', async ({ page }) => {
+  let body = ''
+  await page.route('**/api/carts/add', async (route) => {
+    body = route.request().postData() ?? ''
+    await route.fulfill({
+      json: { id: 77, total: 9.99, discountedTotal: 8.94, totalProducts: 1, totalQuantity: 1 },
+    })
+  })
+  await page.goto('/productos/1')
+  await page.getByRole('button', { name: 'Agregar al carrito' }).click()
+  await page.goto('/checkout')
+  await page.getByLabel('Nombre completo').fill('Ana Prueba')
+  await page.getByLabel('Correo').fill('ana@example.com')
+  await page.getByLabel('Teléfono').fill('3001234567')
+  await page.getByLabel('Dirección').fill('Calle 1 # 2-3')
+  await page.getByLabel('Ciudad').fill('Bogotá')
+  await page.getByText('Contraentrega').click()
+  await page
+    .getByRole('button', { name: /Confirmar pedido/ })
+    .first()
+    .click()
+  await expect(page).toHaveURL(/confirmacion/)
+  expect(JSON.parse(body)).toEqual({ userId: 1, products: [{ id: 1, quantity: 1 }] })
+  expect(body).not.toMatch(/Ana|example\.com|3001234567|Calle|Bogot/)
 })

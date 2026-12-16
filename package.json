@@ -16,7 +16,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "build:ftp": "npm run build && node scripts/build-ftp.mjs",
-    "build:netlify": "npm run build && node scripts/build-netlify.mjs"
+    "build:netlify": "npm run build && node scripts/build-netlify.mjs",
+    "check": "tsc -b && eslint . && prettier --check . && vitest run"
   },
   "dependencies": {
     "@google/model-viewer": "^4.4.0",
