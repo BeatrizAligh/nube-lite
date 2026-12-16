@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { motion } from 'motion/react'
-import { useRef } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { productQuery } from '../../api/queries'
 import type { Product } from '../../api/types'
@@ -63,6 +63,16 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
   const discount = Math.round(product.discountPercentage)
   const out = product.stock < 1
   const photo = studioPhoto(product.id)
+  // Carrusel de la miniatura: foto de estudio (si hay), miniatura y hasta 2 fotos más de la API.
+  const gallery = [...(photo ? [photo] : []), product.thumbnail, ...product.images.slice(1, 3)]
+  const [slide, setSlide] = useState(0)
+  const [direction, setDirection] = useState(1)
+  const current = gallery[slide] ?? product.thumbnail
+  const currentIsPhoto = current === photo
+  const go = (step: number) => {
+    setDirection(step)
+    setSlide((value) => (value + step + gallery.length) % gallery.length)
+  }
   const prefetch = () => void queryClient.prefetchQuery(productQuery(product.id))
 
   const plus = (
@@ -111,39 +121,71 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
         <div
           className={`relative aspect-[10/9] rounded-[24px] overflow-hidden ${STAGES[(index + Math.floor(index / 4)) % 2]} shadow-[inset_0_2px_0_rgba(255,255,255,0.6),inset_0_-20px_34px_rgba(16,26,56,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]`}
         >
-          {photo ? (
-            // Foto de estudio: ocupa todo el escenario.
-            <img
+          <span
+            className="absolute top-[8%] left-1/2 size-[70%] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_50%_45%,var(--color-superficie)_0%,transparent_70%)] opacity-80"
+            aria-hidden="true"
+          />
+          <CardShape variant={index % 3} />
+          <span
+            className="absolute bottom-[9%] left-1/2 h-[7%] w-[52%] -translate-x-1/2 rounded-[50%] bg-[rgba(10,16,40,0.24)] blur-[8px] transition-[opacity,transform] duration-500 group-hover:scale-x-75 group-hover:opacity-50"
+            aria-hidden="true"
+          />
+          <AnimatePresence initial={false} custom={direction}>
+            <motion.img
+              key={current}
               ref={imageRef}
-              src={photo}
-              alt={product.title}
+              src={current}
+              alt={
+                slide === 0
+                  ? product.title
+                  : `${product.title}, foto ${slide + 1} de ${gallery.length}`
+              }
               loading="lazy"
-              width={600}
-              height={600}
-              className="absolute inset-0 size-full rounded-[24px] object-cover transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.06]"
+              width={currentIsPhoto ? 600 : 300}
+              height={currentIsPhoto ? 600 : 300}
+              custom={direction}
+              initial={{ opacity: 0, x: direction * 60, scale: 0.9 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: direction * -60, scale: 0.9 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+              className={
+                currentIsPhoto
+                  ? 'absolute inset-0 size-full rounded-[24px] object-cover'
+                  : 'absolute inset-x-[10%] bottom-[8%] aspect-square w-[80%] object-contain object-bottom drop-shadow-[0_14px_14px_rgba(16,26,56,0.22)]'
+              }
             />
-          ) : (
+          </AnimatePresence>
+          {gallery.length > 1 ? (
             <>
-              <span
-                className="absolute top-[8%] left-1/2 size-[70%] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_50%_45%,var(--color-superficie)_0%,transparent_70%)] opacity-80"
+              <button
+                type="button"
+                onClick={() => go(-1)}
+                aria-label={`Foto anterior de ${product.title}`}
+                className="absolute top-1/2 left-2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-superficie/90 text-xl font-bold text-cobalto shadow-[0_6px_14px_rgba(16,26,56,0.15)] transition-opacity focus-visible:opacity-100 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                onClick={() => go(1)}
+                aria-label={`Foto siguiente de ${product.title}`}
+                className="absolute top-1/2 right-2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-superficie/90 text-xl font-bold text-cobalto shadow-[0_6px_14px_rgba(16,26,56,0.15)] transition-opacity focus-visible:opacity-100 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100"
+              >
+                ›
+              </button>
+              <div
+                className="absolute inset-x-0 bottom-2.5 z-10 flex justify-center gap-1.5"
                 aria-hidden="true"
-              />
-              <CardShape variant={index % 3} />
-              <span
-                className="absolute bottom-[9%] left-1/2 h-[7%] w-[52%] -translate-x-1/2 rounded-[50%] bg-[rgba(10,16,40,0.24)] blur-[8px] transition-[opacity,transform] duration-500 group-hover:scale-x-75 group-hover:opacity-50"
-                aria-hidden="true"
-              />
-              <img
-                ref={imageRef}
-                src={product.thumbnail}
-                alt={product.title}
-                loading="lazy"
-                width={300}
-                height={300}
-                className={`absolute left-1/2 aspect-square -translate-x-1/2 object-contain object-bottom drop-shadow-[0_14px_14px_rgba(16,26,56,0.22)] transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-translate-y-3 group-hover:scale-[1.06] bottom-[8%] w-[80%]`}
-              />
+              >
+                {gallery.map((src, dot) => (
+                  <span
+                    key={src}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${dot === slide ? 'w-5 bg-cobalto' : 'w-1.5 bg-noche/25'}`}
+                  />
+                ))}
+              </div>
             </>
-          )}
+          ) : null}
           {discount > 0 ? (
             <span className="absolute top-3 left-3 rounded-full bg-amarillo px-2.5 py-0.5 text-sm font-bold text-noche">
               −{discount}%

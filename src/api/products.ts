@@ -13,7 +13,8 @@ import type {
 export const PAGE_SIZE = 12
 export const MAX_QUERY = 60
 
-const FIELDS = 'title,description,price,discountPercentage,rating,stock,thumbnail,category,brand'
+const FIELDS =
+  'title,description,price,discountPercentage,rating,stock,thumbnail,images,category,brand'
 
 const SORT_PARAMS: Record<SortOption, { sortBy: string; order: 'asc' | 'desc' } | null> = {
   relevancia: null,
@@ -40,9 +41,10 @@ function matches(product: Product, q: string): boolean {
 
 /**
  * DummyJSON no permite combinar búsqueda y categoría en una sola petición.
- * - Sin categoría: /products o /products/search, paginado y ordenado en el servidor.
- * - Con categoría: se trae la categoría completa (máx. ~30 productos) y se filtra,
- *   ordena y pagina en el cliente. Así la combinación siempre es correcta.
+ * - Sin categoría: /products o /products/search, paginado (limit/skip) y ordenado en el servidor.
+ * - Solo categoría: /products/category/{slug}, también paginado y ordenado en el servidor.
+ * - Categoría + búsqueda (no existe en la API): se trae la categoría completa (máx. ~30
+ *   productos) y se filtra, ordena y pagina en el cliente.
  */
 export async function fetchCatalog(
   query: CatalogQuery,
@@ -54,6 +56,26 @@ export async function fetchCatalog(
   const q = toApiQuery(query.q.slice(0, MAX_QUERY).trim())
   const skip = (page - 1) * PAGE_SIZE
   const params = new URLSearchParams()
+
+  if (category && !q) {
+    params.set('limit', String(PAGE_SIZE))
+    params.set('skip', String(skip))
+    params.set('select', FIELDS)
+    const sortParams = SORT_PARAMS[sort]
+    if (sortParams) {
+      params.set('sortBy', sortParams.sortBy)
+      params.set('order', sortParams.order)
+    }
+    const data = await request<ProductPage>(
+      `/products/category/${encodeURIComponent(category)}?${params.toString()}`,
+      { signal, schema: productPageSchema },
+    )
+    return {
+      products: data.products,
+      total: data.total,
+      pages: Math.max(1, Math.ceil(data.total / PAGE_SIZE)),
+    }
+  }
 
   if (category) {
     params.set('limit', '0')
