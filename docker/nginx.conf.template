@@ -1,0 +1,38 @@
+# Plantilla: el entrypoint de nginx sustituye ${API_UPSTREAM_URL} y ${CDN_UPSTREAM_URL}
+# al arrancar. El navegador solo ve /api y /cdn.
+server {
+  listen 8080;
+  server_name _;
+  root /usr/share/nginx/html;
+  server_tokens off;
+
+  add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header Referrer-Policy "no-referrer" always;
+  add_header X-Frame-Options "DENY" always;
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
+
+  location /api/ {
+    proxy_pass ${API_UPSTREAM_URL}/;
+    proxy_ssl_server_name on;
+    proxy_set_header Cookie "";
+    proxy_hide_header Set-Cookie;
+    proxy_hide_header Access-Control-Allow-Origin;
+  }
+
+  location /cdn/ {
+    proxy_pass ${CDN_UPSTREAM_URL}/;
+    proxy_ssl_server_name on;
+    proxy_set_header Cookie "";
+    expires 7d;
+  }
+
+  location /assets/ {
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+  }
+
+  location / {
+    try_files $uri /index.html;
+  }
+}

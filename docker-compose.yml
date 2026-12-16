@@ -1,0 +1,11 @@
+services:
+  web:
+    build: .
+    image: nube-lite
+    ports:
+      - '8080:8080'
+    environment:
+      # Destinos reales solo del lado del servidor (se toman de .env si existe).
+      API_UPSTREAM_URL: ${API_UPSTREAM_URL:-https://dummyjson.com}
+      CDN_UPSTREAM_URL: ${CDN_UPSTREAM_URL:-https://cdn.dummyjson.com}
+    restart: unless-stopped
