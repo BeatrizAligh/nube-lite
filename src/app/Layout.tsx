@@ -8,7 +8,7 @@ import { CartDrawer } from '../features/cart/CartDrawer'
 
 function Footer() {
   return (
-    <footer className="relative mt-10 overflow-hidden bg-noche text-blanco">
+    <footer className="relative mt-10 overflow-hidden bg-noche text-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:px-6 md:grid-cols-[1fr_auto]">
         <div>
           <div className="flex items-center gap-3">
@@ -61,7 +61,10 @@ export function Layout() {
           },
         }}
       />
-      <ScrollRestoration />
+      {/* En una carga directa la clave es siempre "default": se usa la ruta para no heredar el scroll de otra página. */}
+      <ScrollRestoration
+        getKey={(location) => (location.key === 'default' ? location.pathname : location.key)}
+      />
     </div>
   )
 }

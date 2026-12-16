@@ -33,7 +33,7 @@ function Panel({ onClose }: { onClose: () => void }) {
       animate={{ x: 0 }}
       exit={{ x: '100%' }}
       transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-      className="fixed inset-y-0 right-0 left-auto m-0 flex h-dvh max-h-none w-full max-w-[480px] flex-col overflow-hidden rounded-l-[36px] bg-white p-0 text-noche shadow-[-20px_0_60px_rgba(16,26,56,0.2)] backdrop:bg-noche/45 backdrop:backdrop-blur-[2px]"
+      className="fixed inset-y-0 right-0 left-auto m-0 flex h-dvh max-h-none w-full max-w-[480px] flex-col overflow-hidden rounded-l-[36px] bg-superficie p-0 text-tinta shadow-[-20px_0_60px_rgba(16,26,56,0.2)] backdrop:bg-noche/45 backdrop:backdrop-blur-[2px]"
     >
       <div className="flex justify-end px-6 pt-6 sm:px-8">
         <button

@@ -80,8 +80,8 @@ function Hero({ q, onSearch }: { q: string; onSearch: (value: string) => void })
         </div>
       </div>
       <div className="relative hidden min-h-[460px] lg:block" aria-hidden="true">
-        <div className="absolute top-[18%] left-[18%] size-[360px] rounded-full bg-[#e3e9ff] blur-3xl" />
-        <div className="absolute right-0 bottom-0 size-[260px] rounded-full bg-[#fff8c9] blur-3xl" />
+        <div className="absolute top-[18%] left-[18%] size-[360px] rounded-full bg-tinte-fuerte blur-3xl" />
+        <div className="absolute right-0 bottom-0 size-[260px] rounded-full bg-tinte-2 blur-3xl" />
         <Floaties items={HERO_FLOATIES} />
         {FLOATING_PRODUCTS.map((item) => (
           <img

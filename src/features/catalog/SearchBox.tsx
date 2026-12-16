@@ -61,7 +61,7 @@ export function SearchBox({ value, onSearch }: SearchBoxProps) {
           onChange={(event) => type(event.target.value)}
           placeholder="¿Qué se te antoja hoy?"
           autoComplete="off"
-          className="h-16 w-full rounded-full bg-white pr-20 pl-7 text-lg shadow-[0_18px_44px_rgba(16,26,56,0.08)] transition-shadow outline-none placeholder:text-gris focus-visible:shadow-[0_0_0_3px_#2447EE,0_18px_44px_rgba(36,71,238,0.18)] sm:h-20 sm:pl-9 sm:text-[21px] [&::-webkit-search-cancel-button]:hidden"
+          className="h-16 w-full rounded-full bg-superficie pr-20 pl-7 text-lg shadow-[0_18px_44px_rgba(16,26,56,0.08)] transition-shadow outline-none placeholder:text-gris focus-visible:shadow-[0_0_0_3px_#2447EE,0_18px_44px_rgba(36,71,238,0.18)] sm:h-20 sm:pl-9 sm:text-[21px] [&::-webkit-search-cancel-button]:hidden"
         />
         <motion.button
           type="submit"
@@ -93,7 +93,7 @@ export function SearchBox({ value, onSearch }: SearchBoxProps) {
                 setText(suggestion)
                 send(suggestion)
               }}
-              className="rounded-full bg-tinte px-4 py-2 text-[15px] font-semibold transition-[transform,background-color,border-color,box-shadow,color] hover:-translate-y-0.5 hover:bg-[#dce3ff]"
+              className="rounded-full bg-tinte px-4 py-2 text-[15px] font-semibold transition-[transform,background-color,border-color,box-shadow,color] hover:-translate-y-0.5 hover:bg-tinte-fuerte"
             >
               {suggestion}
             </button>

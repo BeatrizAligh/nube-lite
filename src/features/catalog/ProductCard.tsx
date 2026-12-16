@@ -8,6 +8,7 @@ import { Stars } from '../../components/Stars'
 import { discountedPrice, formatUsd } from '../../lib/format'
 import { useTilt } from '../../lib/useTilt'
 import { useAddToCart } from '../cart/useAddToCart'
+import { WishButton } from '../wishlist/WishButton'
 
 const TINTS = ['bg-tinte', 'bg-tinte-2'] as const
 const TILTS = [0, -4, 5, -3, 6, -5]
@@ -32,7 +33,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
       onFocus={prefetch}
     >
       <motion.div
-        className={`relative aspect-square rounded-[40px] ${TINTS[(index + Math.floor(index / 4)) % 2]} transition-[background-color,box-shadow] duration-300 group-hover:bg-[#dce3ff] group-hover:shadow-[0_24px_40px_rgba(36,71,238,0.22)]`}
+        className={`relative aspect-square rounded-[40px] ${TINTS[(index + Math.floor(index / 4)) % 2]} transition-[background-color,box-shadow] duration-300 group-hover:bg-tinte-fuerte group-hover:shadow-[0_24px_40px_rgba(36,71,238,0.22)]`}
         style={tilt.style}
         onPointerMove={tilt.onPointerMove}
         onPointerLeave={tilt.onPointerLeave}
@@ -44,7 +45,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
           aria-hidden="true"
         />
         <span
-          className="absolute top-[8%] left-[10%] h-1/3 w-1/2 rounded-full bg-white/60 blur-2xl"
+          className="absolute top-[8%] left-[10%] h-1/3 w-1/2 rounded-full bg-superficie/60 blur-2xl"
           aria-hidden="true"
         />
         <img
@@ -58,10 +59,14 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
           style={{ rotate: `${TILTS[index % TILTS.length] ?? 0}deg` }}
         />
         {discount > 0 ? (
-          <span className="absolute top-4 left-4 rounded-full bg-amarillo px-3 py-1 text-[15px] font-bold">
+          <span className="absolute top-4 left-4 rounded-full bg-amarillo text-noche px-3 py-1 text-[15px] font-bold">
             −{discount}%
           </span>
         ) : null}
+        <WishButton
+          product={product}
+          className="absolute right-3 bottom-3 opacity-100 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100 sm:aria-pressed:opacity-100"
+        />
       </motion.div>
       <div className="mt-5 grid grid-cols-1 items-end gap-x-3 px-1 sm:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">

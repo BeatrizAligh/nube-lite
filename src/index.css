@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-noche: #101a38;
   --color-cobalto: #2447ee;
@@ -13,6 +15,12 @@
   --color-tinte-2: #fffbdd;
   --color-linea: #e4e7f1;
   --color-error: #c62828;
+  /* Tokens semánticos: cambian con el tema. */
+  --color-tinta: #101a38;
+  --color-superficie: #ffffff;
+  --color-tinte-fuerte: #dce3ff;
+  --color-hueso: #eef0f6;
+  --color-hueso-2: #e3e6f0;
 
   --font-display: 'Nunito', 'Segoe UI', system-ui, sans-serif;
   --font-sans: 'Segoe UI', 'Nunito Sans', system-ui, -apple-system, sans-serif;
@@ -67,7 +75,7 @@
 @layer base {
   html {
     background: var(--color-blanco);
-    color: var(--color-noche);
+    color: var(--color-tinta);
     -webkit-font-smoothing: antialiased;
     scroll-behavior: smooth;
   }
@@ -114,4 +122,21 @@ model-viewer {
   height: auto;
   aspect-ratio: 1 / 1;
   background: transparent;
+}
+
+/* Modo oscuro: se redefinen los tokens de la marca; los componentes no cambian. */
+.dark {
+  --color-blanco: #0a1028;
+  --color-tinta: #eef0fa;
+  --color-superficie: #151f47;
+  --color-noche: #1f2b5e;
+  --color-cobalto: #4d6bff;
+  --color-gris: #b4bbd9;
+  --color-gris-claro: #9ea6c8;
+  --color-tinte: #1d2961;
+  --color-tinte-2: #2b2552;
+  --color-tinte-fuerte: #2a3a85;
+  --color-linea: #2a3566;
+  --color-hueso: #1a2452;
+  --color-hueso-2: #222d5c;
 }

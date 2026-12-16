@@ -21,12 +21,12 @@ export function QuantityStepper({
     <div
       role="group"
       aria-label={label}
-      className={`inline-flex items-center rounded-full bg-white p-1 shadow-[0_8px_24px_rgba(16,26,56,0.07)] ${big ? 'gap-2' : 'gap-1'}`}
+      className={`inline-flex items-center rounded-full bg-superficie p-1 shadow-[0_8px_24px_rgba(16,26,56,0.07)] ${big ? 'gap-2' : 'gap-1'}`}
     >
       <motion.button
         type="button"
         whileTap={{ scale: 0.85 }}
-        className={`${btn} bg-blanco text-noche hover:bg-tinte`}
+        className={`${btn} bg-blanco text-tinta hover:bg-tinte`}
         onClick={() => onChange(value - 1)}
         disabled={value <= 1}
         aria-label="Quitar una unidad"

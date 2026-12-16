@@ -100,9 +100,9 @@ export function CartView({ onNavigate, headingId }: CartViewProps) {
         <dl className="space-y-3">
           <div className="flex justify-between text-gris">
             <dt>Subtotal</dt>
-            <dd className="font-semibold text-noche tabular-nums">{formatUsd(totals.subtotal)}</dd>
+            <dd className="font-semibold text-tinta tabular-nums">{formatUsd(totals.subtotal)}</dd>
           </div>
-          <div className="flex justify-between rounded-2xl bg-amarillo px-4 py-3 font-semibold">
+          <div className="flex justify-between rounded-2xl bg-amarillo text-noche px-4 py-3 font-semibold">
             <dt>Ahorro por descuentos</dt>
             <dd className="font-bold tabular-nums">−{formatUsd(totals.savings)}</dd>
           </div>

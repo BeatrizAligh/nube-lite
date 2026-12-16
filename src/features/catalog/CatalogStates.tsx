@@ -10,11 +10,11 @@ export function CatalogSkeleton() {
     >
       {Array.from({ length: 8 }, (_, index) => (
         <div key={index} aria-hidden="true">
-          <div className="relative aspect-square overflow-hidden rounded-[40px] bg-[#eef0f6]">
+          <div className="relative aspect-square overflow-hidden rounded-[40px] bg-hueso">
             <span className="absolute inset-y-0 w-1/3 animate-shimmer bg-gradient-to-r from-transparent via-white/70 to-transparent" />
           </div>
-          <div className="mt-5 h-4 w-3/4 rounded-full bg-[#eef0f6]" />
-          <div className="mt-3 h-6 w-1/2 rounded-full bg-[#e3e6f0]" />
+          <div className="mt-5 h-4 w-3/4 rounded-full bg-hueso" />
+          <div className="mt-3 h-6 w-1/2 rounded-full bg-hueso-2" />
         </div>
       ))}
     </div>
@@ -37,7 +37,7 @@ export function EmptyState({ title, description, actionLabel, onAction }: Action
       <button
         type="button"
         onClick={onAction}
-        className="mt-3 rounded-full bg-tinte px-6 py-3 font-semibold transition-colors hover:bg-[#dce3ff]"
+        className="mt-3 rounded-full bg-tinte px-6 py-3 font-semibold transition-colors hover:bg-tinte-fuerte"
       >
         {actionLabel}
       </button>

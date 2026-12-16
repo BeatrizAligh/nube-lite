@@ -19,7 +19,7 @@ export function SortPills({
     <div
       role="group"
       aria-label="Ordenar productos"
-      className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1.5 shadow-[0_8px_24px_rgba(16,26,56,0.06)] [scrollbar-width:none]"
+      className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-superficie p-1.5 shadow-[0_8px_24px_rgba(16,26,56,0.06)] [scrollbar-width:none]"
     >
       {OPTIONS.map((option) => {
         const selected = option.value === value
@@ -29,7 +29,7 @@ export function SortPills({
             type="button"
             aria-pressed={selected}
             onClick={() => onChange(option.value)}
-            className={`relative shrink-0 rounded-full px-4 py-2.5 text-[15px] font-semibold whitespace-nowrap transition-colors ${selected ? 'text-white' : 'text-noche hover:text-cobalto'}`}
+            className={`relative shrink-0 rounded-full px-4 py-2.5 text-[15px] font-semibold whitespace-nowrap transition-colors ${selected ? 'text-white' : 'text-tinta hover:text-cobalto'}`}
           >
             {selected ? (
               <motion.span

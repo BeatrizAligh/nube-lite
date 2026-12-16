@@ -10,6 +10,7 @@ import { Stars } from '../components/Stars'
 import { ErrorState } from '../features/catalog/CatalogStates'
 import { useCartStore } from '../features/cart/cartStore'
 import { useAddToCart } from '../features/cart/useAddToCart'
+import { WishButton } from '../features/wishlist/WishButton'
 import { categoryLabel } from '../lib/categories'
 import { discountedPrice, formatDate, formatUsd } from '../lib/format'
 import { useTilt } from '../lib/useTilt'
@@ -33,11 +34,11 @@ function DetailSkeleton() {
       aria-label="Cargando producto"
       className="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2"
     >
-      <div className="aspect-square animate-pulse rounded-full bg-[#eef0f6]" />
+      <div className="aspect-square animate-pulse rounded-full bg-hueso" />
       <div className="space-y-5 pt-8">
-        <div className="h-12 w-3/4 animate-pulse rounded-full bg-[#eef0f6]" />
-        <div className="h-6 w-1/3 animate-pulse rounded-full bg-[#eef0f6]" />
-        <div className="h-16 w-1/2 animate-pulse rounded-full bg-[#e3e6f0]" />
+        <div className="h-12 w-3/4 animate-pulse rounded-full bg-hueso" />
+        <div className="h-6 w-1/3 animate-pulse rounded-full bg-hueso" />
+        <div className="h-16 w-1/2 animate-pulse rounded-full bg-hueso-2" />
       </div>
     </div>
   )
@@ -130,7 +131,7 @@ function ProductDetail({ id }: { id: string | undefined }) {
               onPointerLeave={tilt.onPointerLeave}
             >
               <div className="absolute inset-[4%] rounded-full bg-tinte" />
-              <div className="absolute top-[10%] left-[16%] h-1/3 w-1/2 rounded-full bg-white/70 blur-3xl" />
+              <div className="absolute top-[10%] left-[16%] h-1/3 w-1/2 rounded-full bg-superficie/70 blur-3xl" />
               <div className="absolute inset-x-[26%] bottom-[6%] h-8 rounded-[50%] bg-noche/18 blur-md" />
               <AnimatePresence mode="wait">
                 <motion.img
@@ -161,7 +162,7 @@ function ProductDetail({ id }: { id: string | undefined }) {
                     onClick={() => setSelected(index)}
                     aria-label={`Ver imagen ${index + 1}`}
                     aria-pressed={index === selected}
-                    className={`relative size-20 rounded-[24px] bg-white transition-[transform,background-color,border-color,box-shadow,color] hover:-translate-y-1 sm:size-[92px] ${index === selected ? 'ring-3 ring-cobalto' : ''}`}
+                    className={`relative size-20 rounded-[24px] bg-superficie transition-[transform,background-color,border-color,box-shadow,color] hover:-translate-y-1 sm:size-[92px] ${index === selected ? 'ring-3 ring-cobalto' : ''}`}
                   >
                     <img
                       src={src}
@@ -180,7 +181,7 @@ function ProductDetail({ id }: { id: string | undefined }) {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to={`/productos?categoria=${encodeURIComponent(product.category)}`}
-              className="rounded-full bg-tinte px-3.5 py-1 text-sm font-semibold hover:bg-[#dce3ff]"
+              className="rounded-full bg-tinte px-3.5 py-1 text-sm font-semibold hover:bg-tinte-fuerte"
             >
               {categoryLabel(product.category)}
             </Link>
@@ -207,14 +208,16 @@ function ProductDetail({ id }: { id: string | undefined }) {
                   <span className="sr-only">Precio sin descuento </span>
                   {formatUsd(product.price)}
                 </p>
-                <span className="rounded-full bg-amarillo px-3.5 py-1 font-bold">−{discount}%</span>
+                <span className="rounded-full bg-amarillo text-noche px-3.5 py-1 font-bold">
+                  −{discount}%
+                </span>
               </>
             ) : null}
           </div>
           <p className="mt-6 max-w-[54ch] text-[17px] leading-7 text-gris">{product.description}</p>
           <p className="mt-5 flex items-center gap-2 font-semibold">
             <span
-              className={`size-2.5 rounded-full ${outOfStock ? 'bg-error' : product.stock < 10 ? 'bg-amarillo-vivo' : 'bg-cobalto'}`}
+              className={`size-2.5 rounded-full ${outOfStock ? 'bg-error' : product.stock < 10 ? 'bg-amarillo text-noche-vivo' : 'bg-cobalto'}`}
               aria-hidden="true"
             />
             {outOfStock
@@ -244,37 +247,40 @@ function ProductDetail({ id }: { id: string | undefined }) {
             </div>
           ) : null}
 
-          <motion.button
-            type="button"
-            disabled={outOfStock || maxedOut}
-            onClick={() => {
-              if (addToCart(product, qty, imageRef.current)) {
-                setAdded(true)
-                setQuantity(1)
-              }
-            }}
-            className={`mt-8 flex h-[76px] w-full max-w-[540px] items-center justify-center gap-3 rounded-full text-xl font-semibold transition-colors disabled:bg-gris-claro ${added ? 'bg-amarillo text-noche shadow-[0_16px_32px_rgba(245,239,157,0.7)]' : 'bg-cobalto text-white shadow-[0_16px_32px_rgba(36,71,238,0.4)] hover:bg-cobalto-hondo'}`}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.94, y: 2 }}
-            transition={{ type: 'spring', stiffness: 500, damping: 15 }}
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={added ? 'ok' : 'add'}
-                initial={{ y: 16, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: -16, opacity: 0 }}
-              >
-                {outOfStock
-                  ? 'Agotado'
-                  : added
-                    ? '¡Va en tu nube!'
-                    : maxedOut
-                      ? 'Sin más unidades disponibles'
-                      : 'Agregar al carrito'}
-              </motion.span>
-            </AnimatePresence>
-          </motion.button>
+          <div className="mt-8 flex max-w-[540px] items-center gap-3">
+            <motion.button
+              type="button"
+              disabled={outOfStock || maxedOut}
+              onClick={() => {
+                if (addToCart(product, qty, imageRef.current)) {
+                  setAdded(true)
+                  setQuantity(1)
+                }
+              }}
+              className={`flex h-[76px] min-w-0 flex-1 items-center justify-center gap-3 rounded-full text-xl font-semibold transition-colors disabled:bg-gris-claro ${added ? 'bg-amarillo text-noche shadow-[0_16px_32px_rgba(245,239,157,0.7)]' : 'bg-cobalto text-white shadow-[0_16px_32px_rgba(36,71,238,0.4)] hover:bg-cobalto-hondo'}`}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.94, y: 2 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 15 }}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={added ? 'ok' : 'add'}
+                  initial={{ y: 16, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: -16, opacity: 0 }}
+                >
+                  {outOfStock
+                    ? 'Agotado'
+                    : added
+                      ? '¡Va en tu nube!'
+                      : maxedOut
+                        ? 'Sin más unidades disponibles'
+                        : 'Agregar al carrito'}
+                </motion.span>
+              </AnimatePresence>
+            </motion.button>
+            <WishButton product={product} size="lg" />
+          </div>
           <p className="mt-4 text-[15px] text-gris">
             Pagas con tarjeta, PSE o contraentrega. Compra simulada y protegida.
           </p>
@@ -292,7 +298,7 @@ function ProductDetail({ id }: { id: string | undefined }) {
             {reviews.map((review, index) => (
               <motion.li
                 key={`${review.reviewerName}-${index}`}
-                className="rounded-[32px] bg-white p-7 shadow-[0_14px_40px_rgba(16,26,56,0.05)]"
+                className="rounded-[32px] bg-superficie p-7 shadow-[0_14px_40px_rgba(16,26,56,0.05)]"
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-60px' }}

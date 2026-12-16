@@ -25,7 +25,7 @@ export function Pagination({ page, pages, onChange }: PaginationProps) {
     <nav aria-label="Paginación" className="mt-16 flex flex-wrap items-center justify-center gap-2">
       <button
         type="button"
-        className={`${base} bg-white hover:bg-tinte disabled:text-gris-claro disabled:hover:bg-white`}
+        className={`${base} bg-superficie hover:bg-tinte disabled:text-gris-claro disabled:hover:bg-superficie`}
         onClick={() => onChange(page - 1)}
         disabled={page <= 1}
       >
@@ -43,7 +43,7 @@ export function Pagination({ page, pages, onChange }: PaginationProps) {
             onClick={() => onChange(item)}
             aria-current={item === page ? 'page' : undefined}
             aria-label={`Página ${item}`}
-            className={`${base} ${item === page ? 'scale-110 bg-cobalto text-white shadow-[0_8px_18px_rgba(36,71,238,0.35)]' : 'bg-white hover:bg-tinte'}`}
+            className={`${base} ${item === page ? 'scale-110 bg-cobalto text-white shadow-[0_8px_18px_rgba(36,71,238,0.35)]' : 'bg-superficie hover:bg-tinte'}`}
           >
             {item}
           </button>

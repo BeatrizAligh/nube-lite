@@ -48,7 +48,7 @@ export function CategoryBubbles({ value, onChange }: CategoryBubblesProps) {
               whileTap={{ scale: 0.92 }}
             >
               <motion.span
-                className={`relative grid size-[84px] place-items-center rounded-full sm:size-[120px] ${selected ? 'bg-cobalto shadow-[0_14px_28px_rgba(36,71,238,0.35)]' : 'bg-tinte group-hover:bg-[#dce3ff]'}`}
+                className={`relative grid size-[84px] place-items-center rounded-full sm:size-[120px] ${selected ? 'bg-cobalto shadow-[0_14px_28px_rgba(36,71,238,0.35)]' : 'bg-tinte group-hover:bg-tinte-fuerte'}`}
                 animate={{ scale: selected ? 1.08 : 1 }}
                 whileHover={{ scale: selected ? 1.1 : 1.06 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 14 }}

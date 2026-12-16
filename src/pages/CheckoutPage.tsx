@@ -56,7 +56,7 @@ function Field({ id, label, error, className = '', children }: FieldProps) {
 }
 
 const inputClass =
-  'h-14 w-full rounded-[18px] border-2 border-transparent bg-blanco px-5 text-[17px] transition-colors outline-none placeholder:text-gris-claro focus-visible:border-cobalto focus-visible:bg-white aria-[invalid=true]:border-error'
+  'h-14 w-full rounded-[18px] border-2 border-transparent bg-blanco px-5 text-[17px] transition-colors outline-none placeholder:text-gris-claro focus-visible:border-cobalto focus-visible:bg-superficie aria-[invalid=true]:border-error'
 
 interface OrderSnapshot {
   firstName: string
@@ -140,7 +140,7 @@ export function CheckoutPage() {
         <form
           noValidate
           onSubmit={handleSubmit(onSubmit)}
-          className="rounded-[40px] bg-white p-6 shadow-[0_20px_50px_rgba(16,26,56,0.05)] sm:p-12"
+          className="rounded-[40px] bg-superficie p-6 shadow-[0_20px_50px_rgba(16,26,56,0.05)] sm:p-12"
           aria-describedby="checkout-privacidad"
         >
           <fieldset>
@@ -227,7 +227,7 @@ export function CheckoutPage() {
                 return (
                   <label
                     key={method.value}
-                    className={`relative cursor-pointer rounded-[24px] border-2 p-5 transition-[transform,background-color,border-color,box-shadow,color] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-cobalto ${checked ? 'border-cobalto bg-[#f1f4ff] shadow-[0_10px_24px_rgba(36,71,238,0.15)]' : 'border-linea hover:-translate-y-0.5 hover:border-[#c9d2f5]'}`}
+                    className={`relative cursor-pointer rounded-[24px] border-2 p-5 transition-[transform,background-color,border-color,box-shadow,color] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-cobalto ${checked ? 'border-cobalto bg-tinte shadow-[0_10px_24px_rgba(36,71,238,0.15)]' : 'border-linea hover:-translate-y-0.5 hover:border-[#c9d2f5]'}`}
                   >
                     <input
                       type="radio"
@@ -241,7 +241,7 @@ export function CheckoutPage() {
                     </span>
                     {checked ? (
                       <motion.span
-                        className="absolute top-3 right-3 grid size-7 place-items-center rounded-full bg-amarillo text-sm font-bold"
+                        className="absolute top-3 right-3 grid size-7 place-items-center rounded-full bg-amarillo text-noche text-sm font-bold"
                         initial={{ scale: 0, rotate: -90 }}
                         animate={{ scale: 1, rotate: 0 }}
                         transition={{ type: 'spring', stiffness: 500, damping: 14 }}
@@ -318,7 +318,7 @@ export function CheckoutPage() {
           <ul className="mt-6 space-y-5">
             {items.map((item) => (
               <li key={item.id} className="grid grid-cols-[56px_1fr_auto] items-center gap-4">
-                <span className="relative size-14 rounded-[18px] bg-white">
+                <span className="relative size-14 rounded-[18px] bg-superficie">
                   <img
                     src={item.thumbnail}
                     alt=""
