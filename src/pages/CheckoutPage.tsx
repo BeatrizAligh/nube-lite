@@ -4,6 +4,8 @@ import { motion } from 'motion/react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { createOrder } from '../api/orders'
+import { fetchProduct } from '../api/products'
+import { reconcile, StaleCartError } from '../features/checkout/revalidate'
 import { Bruma } from '../components/Bruma'
 import { cartTotals, lineSubtotal } from '../features/cart/cartLogic'
 import { useCartStore } from '../features/cart/cartStore'
@@ -66,6 +68,7 @@ interface OrderSnapshot {
 export function CheckoutPage() {
   const items = useCartStore((state) => state.items)
   const settle = useCartStore((state) => state.settle)
+  const replaceItems = useCartStore((state) => state.replace)
   const saveOrder = useOrderStore((state) => state.set)
   const navigate = useNavigate()
   const totals = cartTotals(items)
@@ -92,8 +95,20 @@ export function CheckoutPage() {
   // El pedido viaja como instantánea: lo que se edite durante el envío no se mezcla.
   // onSuccess vive en las opciones de la mutación, así se aplica aunque la página se desmonte.
   const order = useMutation({
-    mutationFn: (snapshot: OrderSnapshot) =>
-      createOrder(snapshot.order.lines.map((line) => ({ id: line.id, quantity: line.quantity }))),
+    mutationFn: async (snapshot: OrderSnapshot) => {
+      // Antes de confirmar se revalidan precio y stock contra la API: un carrito guardado
+      // hace días (o alterado) no se confirma con datos viejos.
+      const current = useCartStore.getState().items
+      const fresh = await Promise.all(current.map((item) => fetchProduct(item.id)))
+      const result = reconcile(current, fresh)
+      if (result.changed) {
+        replaceItems(result.items)
+        throw new StaleCartError()
+      }
+      return createOrder(
+        snapshot.order.lines.map((line) => ({ id: line.id, quantity: line.quantity })),
+      )
+    },
     onSuccess: (cart, snapshot) => {
       saveOrder({ ...snapshot.order, id: cart.id }, snapshot.firstName)
       settle(snapshot.order.lines)
@@ -222,7 +237,7 @@ export function CheckoutPage() {
 
           <fieldset className="mt-10" aria-describedby={errors.pago ? 'pago-error' : undefined}>
             <legend className="font-display text-2xl font-black">¿Cómo quieres pagar?</legend>
-            <div className="mt-6 grid gap-4 sm:grid-cols-3">
+            <div className="mt-6 grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
               {PAYMENT_METHODS.map((method) => {
                 const checked = payment === method.value
                 return (
@@ -236,7 +251,9 @@ export function CheckoutPage() {
                       {...register('pago')}
                       className="sr-only"
                     />
-                    <span className="block font-display text-lg font-black">{method.label}</span>
+                    <span className="block pr-8 font-display text-lg font-black [overflow-wrap:anywhere]">
+                      {method.label}
+                    </span>
                     <span className="mt-1 block text-[13px] leading-5 text-gris">
                       {method.hint}
                     </span>
@@ -276,10 +293,12 @@ export function CheckoutPage() {
           {order.isError ? (
             <div
               role="alert"
-              className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-[#fdecec] px-5 py-4 text-error"
+              className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-[#fdecec] px-5 py-4 text-[#a51d1d] dark:bg-[#481e2b] dark:text-[#ffb4ab]"
             >
               <span className="font-semibold">
-                No pudimos confirmar tu pedido. Tus datos siguen aquí.
+                {order.error instanceof StaleCartError
+                  ? order.error.message
+                  : 'No pudimos confirmar tu pedido. Tus datos siguen aquí.'}
               </span>
               <button
                 type="submit"
