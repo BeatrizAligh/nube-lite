@@ -18,16 +18,21 @@ cp .env.example .env      # variables de entorno (no contienen secretos)
 npm run dev               # http://localhost:5173
 ```
 
-| Comando             | Qué hace                                                                                                           |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `npm run dev`       | Servidor de desarrollo con proxy `/api` y `/cdn`                                                                   |
-| `npm test`          | Pruebas unitarias (Vitest, 18): carrito, datos guardados corruptos, favoritos, búsqueda en español y checkout      |
-| `npm run e2e`       | Pruebas E2E (Playwright, usa el Chrome instalado): compra completa, 404, redirecciones y responsive a 360/768/1280 |
-| `npm run lint`      | ESLint (typescript-eslint en modo `strict`, reglas de hooks)                                                       |
-| `npm run format`    | Prettier                                                                                                           |
-| `npm run build`     | `tsc -b` + build de producción, sin warnings                                                                       |
-| `npm run preview`   | Sirve el build con el mismo proxy, cabeceras de seguridad y la CSP de producción                                   |
-| `npm run storybook` | Catálogo de componentes en http://localhost:6006, con selector de tema claro/oscuro                                |
+| Comando             | Qué hace                                                                                                                                                                                               |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`       | Servidor de desarrollo con proxy `/api` y `/cdn`                                                                                                                                                       |
+| `npm test`          | Pruebas unitarias (Vitest, 25): carrito, datos guardados corruptos e imágenes no permitidas, favoritos, búsqueda en español, revalidación del checkout, chat y un componente con Testing Library       |
+| `npm run e2e`       | Pruebas E2E (Playwright, 9 escenarios en escritorio y móvil): compra completa con búsqueda, 404, redirecciones, foco, filtros rápidos, «Todo», pedido sin datos personales y responsive a 360/768/1280 |
+| `npm run check`     | Tipos (incluye e2e y configuraciones), lint, formato y pruebas unitarias en un solo comando                                                                                                            |
+| `npm run lint`      | ESLint (typescript-eslint en modo `strict`, reglas de hooks)                                                                                                                                           |
+| `npm run format`    | Prettier                                                                                                                                                                                               |
+| `npm run build`     | `tsc -b` + build de producción, sin warnings                                                                                                                                                           |
+| `npm run preview`   | Sirve el build con el mismo proxy, cabeceras de seguridad y la CSP de producción                                                                                                                       |
+| `npm run storybook` | Catálogo de componentes en http://localhost:6006, con selector de tema claro/oscuro                                                                                                                    |
+
+### Atajos de revisión
+
+En cualquier página, la tecla <kbd>?</kbd> (o el botón «Atajos de revisión» del pie) abre un panel que lleva directo a cada vista y estado que pide la prueba: catálogo, cargando, error con «Reintentar», lista vacía, filtros en la URL, detalle, 404, carrito con productos de ejemplo, checkout, checkout vacío (redirige), favoritos y modo oscuro. Los estados de carga y error se muestran con `?simular=carga|error`, solo en el catálogo.
 
 ### Variables de entorno (`.env.example`)
 
@@ -145,21 +150,24 @@ Decisiones:
   - El formulario valida longitudes, bloquea `<` y `>` y normaliza el teléfono. El pedido solo envía `id` y `cantidad`: los datos personales no salen del navegador y no se guardan. No se piden datos de tarjeta.
   - Cabeceras: CSP estricta, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` y HSTS (en producción, vía `_headers`; `npm run preview` aplica también la CSP).
   - No hay source maps en producción.
+  - Antes de confirmar, el checkout **revalida precio y stock** contra la API; si algo cambió, actualiza el carrito y pide confirmar de nuevo.
+  - Lo guardado en el navegador (carrito, favoritos, pedido) se valida al leerlo; las miniaturas solo se aceptan de rutas permitidas.
+  - Diferencias entre entornos: Netlify (demo) y Vercel aplican CSP y HSTS; `npm run preview` aplica la CSP sin HSTS; nginx (Docker) y `proxy.php` aplican CSP y verifican el certificado del proveedor (nginx con `proxy_ssl_verify`).
   - Límite honesto: en una SPA, cualquier petición se puede ver en las DevTools. Lo que se oculta es la dirección del proveedor en el código del cliente (su nombre sí aparece en los créditos) y cualquier secreto, que nunca llega al cliente. En la demo (Netlify) el proxy solo acepta las rutas de productos, categorías, imágenes y `carts/add`; el resto responde 404.
 
 ---
 
 ## 4. Limitaciones de la API y cómo se resolvieron
 
-| Limitación                                                                | Solución                                                                                                                                                                                                                           |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/products/search` no se combina con `/products/category/{slug}`          | Con categoría elegida se trae la categoría completa (`limit=0`, máximo unos 30 productos) y la búsqueda, el orden y la paginación se aplican en el cliente. Sin categoría se usa el servidor (`search`, `sortBy`, `limit`/`skip`). |
-| El orden por relevancia no existe                                         | «Relevancia» es el orden natural de la API.                                                                                                                                                                                        |
-| `POST /carts/add` no persiste nada                                        | Se usa como pedido simulado: el `id` que devuelve es el número de pedido.                                                                                                                                                          |
-| `/products/{id}` inexistente responde 404                                 | Se distingue el 404 (página «se fue volando» con enlace al catálogo) de otros errores (estado con «Reintentar»). Los 404 no se reintentan.                                                                                         |
-| `sortBy=price` ordena por precio de lista, no por el precio con descuento | La tarjeta muestra el precio de lista tachado debajo del final, así el orden se puede leer. Ordenar por precio final exigiría traer todo el catálogo.                                                                              |
-| Nombres de categoría en inglés                                            | Mapa a español en `lib/categories.ts`, con el nombre de la API como respaldo.                                                                                                                                                      |
-| La API no trae `description` con `select` si no se pide                   | Se pide explícitamente para que la búsqueda en cliente funcione igual.                                                                                                                                                             |
+| Limitación                                                                | Solución                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/products/search` no se combina con `/products/category/{slug}`          | Solo categoría: paginación y orden en el servidor (`limit`/`skip`/`sortBy`). Categoría **y** búsqueda: se trae la categoría completa (unos 30 productos como máximo) y la búsqueda, el orden y la paginación se aplican en el cliente. Sin categoría: todo en el servidor (`search`, `sortBy`, `limit`/`skip`). |
+| El orden por relevancia no existe                                         | «Relevancia» es el orden natural de la API.                                                                                                                                                                                                                                                                     |
+| `POST /carts/add` no persiste nada                                        | Se usa como pedido simulado: el `id` que devuelve es el número de pedido.                                                                                                                                                                                                                                       |
+| `/products/{id}` inexistente responde 404                                 | Se distingue el 404 (página «se fue volando» con enlace al catálogo) de otros errores (estado con «Reintentar»). Los 404 no se reintentan.                                                                                                                                                                      |
+| `sortBy=price` ordena por precio de lista, no por el precio con descuento | La tarjeta muestra el precio de lista tachado debajo del final, así el orden se puede leer. Ordenar por precio final exigiría traer todo el catálogo.                                                                                                                                                           |
+| Nombres de categoría en inglés                                            | Mapa a español en `lib/categories.ts`, con el nombre de la API como respaldo.                                                                                                                                                                                                                                   |
+| La API no trae `description` con `select` si no se pide                   | Se pide explícitamente para que la búsqueda en cliente funcione igual.                                                                                                                                                                                                                                          |
 
 ---
 
@@ -167,8 +175,10 @@ Decisiones:
 
 - **Lighthouse ≥ 90:** medir y ajustar. El visor 3D (`three.js`, unos 290 kB gzip) ya se carga diferido, pero se podría mostrar solo la ilustración en conexiones lentas (`navigator.connection`).
 - Comprimir el GLB con Draco o Meshopt (hoy ~1,1 MB) y generar texturas KTX2.
-- Revalidar stock y precio del carrito contra la API al entrar al checkout, y sincronizar el carrito entre pestañas (evento `storage`).
-- Con categoría sin búsqueda, paginar en el servidor (`limit`/`skip` en `/products/category`) en vez de traer la categoría completa.
+- Sincronizar el carrito entre pestañas (evento `storage`).
+- Dividir las páginas más grandes (`CatalogPage`, `ProductPage`, `CheckoutPage`) en piezas como `CatalogHero`, `ProductGallery` o `useCheckout`, y llevar el carrusel de categorías a un hook propio.
+- En Netlify y Vercel las reescrituras no pueden limitar métodos HTTP ni validar que `:id` sea numérico (Vercel sí lo valida); con más tiempo, una función de servidor con la misma lista cerrada que `proxy.php`.
+- Medir Lighthouse (Performance y Accesibilidad) sobre la URL pública.
 - Probar la imagen Docker en CI: en la máquina de desarrollo no había Docker instalado, así que se escribió pero no se ejecutó aquí.
 - Un BFF real (función serverless) que añada rate limiting y firme los pedidos, en lugar del proxy de reescritura.
 
