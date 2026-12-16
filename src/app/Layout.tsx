@@ -38,7 +38,7 @@ export function Layout() {
     <div className="flex min-h-dvh flex-col">
       <a
         href="#contenido"
-        className="fixed top-3 left-3 z-[90] -translate-y-24 rounded-full bg-noche px-5 py-3 font-semibold text-white transition-transform focus:translate-y-0"
+        className="sr-only rounded-full bg-noche px-5 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[90]"
       >
         Saltar al contenido
       </a>

@@ -53,8 +53,9 @@ function Hero({ q, onSearch }: { q: string; onSearch: (value: string) => void })
   return (
     <section className="relative mx-auto grid max-w-6xl gap-10 px-4 pt-14 pb-10 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pt-24 lg:pb-20">
       <div className="relative z-10">
+        <Bruma pose="saludo" className="absolute -top-6 right-0 w-28 sm:w-40 lg:hidden" />
         <motion.h1
-          className="text-[44px] leading-[1.02] tracking-tight sm:text-7xl lg:text-[96px]"
+          className="pr-24 text-[44px] leading-[1.02] tracking-tight sm:pr-36 sm:text-7xl lg:pr-0 lg:text-[96px]"
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 120, damping: 18 }}

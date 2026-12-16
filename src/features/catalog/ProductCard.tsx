@@ -65,7 +65,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
       </motion.div>
       <div className="mt-5 grid grid-cols-[1fr_auto] items-end gap-x-3 px-1">
         <div className="min-w-0">
-          <h3 className="font-sans text-lg leading-6 font-semibold">
+          <h3 className="line-clamp-2 min-h-12 font-sans text-lg leading-6 font-semibold">
             <Link
               to={`/productos/${product.id}`}
               className="rounded-md after:absolute after:inset-0 after:rounded-[40px] after:content-[''] focus-visible:outline-none"
