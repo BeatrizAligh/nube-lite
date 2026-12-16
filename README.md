@@ -1,32 +1,174 @@
-# React + TypeScript + Vite
+# Nube Lite · TiendaLite
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+> _Comprar se siente más ligero._
 
-Currently, two official plugins are available:
+Mini e-commerce (catálogo, detalle, carrito y checkout simulado) hecho con **React 19 + TypeScript estricto + Vite**, sobre la API pública de [DummyJSON](https://dummyjson.com). Es la prueba técnica de Frontend Semi-Senior, con una marca propia dentro de la ficción: **Nube Lite**, con su mascota **Bruma** en 3D animado.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Demo en vivo:** _pendiente de despliegue (ver «Pendiente»)._
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 1. Instalar, ejecutar y probar
 
-## Expanding the Oxlint configuration
+Requisitos: Node 20+ (probado con Node 24) y npm 10+.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+cp .env.example .env      # variables de entorno (no contienen secretos)
+npm run dev               # http://localhost:5173
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+| Comando           | Qué hace                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`     | Servidor de desarrollo con proxy `/api` y `/cdn`                                                                   |
+| `npm test`        | Pruebas unitarias (Vitest): lógica del carrito y validación del checkout                                           |
+| `npm run e2e`     | Pruebas E2E (Playwright, usa el Chrome instalado): compra completa, 404, redirecciones y responsive a 360/768/1280 |
+| `npm run lint`    | ESLint (typescript-eslint en modo `strict`, reglas de hooks)                                                       |
+| `npm run format`  | Prettier                                                                                                           |
+| `npm run build`   | `tsc -b` + build de producción, sin warnings                                                                       |
+| `npm run preview` | Sirve el build con el mismo proxy y cabeceras de seguridad                                                         |
+
+### Variables de entorno (`.env.example`)
+
+| Variable               | Dónde se usa  | Valor                                                                 |
+| ---------------------- | ------------- | --------------------------------------------------------------------- |
+| `VITE_API_BASE_URL`    | Navegador     | `/api`: siempre una ruta propia, nunca el dominio del proveedor       |
+| `VITE_BRUMA_MODEL_URL` | Navegador     | `/bruma/bruma.glb` (si se deja vacío, se usa la ilustración de Bruma) |
+| `API_UPSTREAM_URL`     | Solo servidor | A dónde reenvía el proxy `/api`                                       |
+| `CDN_UPSTREAM_URL`     | Solo servidor | A dónde reenvía el proxy `/cdn` (imágenes)                            |
+
+Las variables sin prefijo `VITE_` nunca llegan al bundle del navegador.
+
+---
+
+## 2. Stack y por qué
+
+| Pieza             | Elección                                                              | Por qué                                                                                                                                                                                                                                                                                                                                     |
+| ----------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build             | **Vite 8**                                                            | Arranque instantáneo, proxy de desarrollo integrado y code splitting.                                                                                                                                                                                                                                                                       |
+| Lenguaje          | **TypeScript 6** con `strict` y `noUncheckedIndexedAccess`, sin `any` | Se usa TS 6 y no 7 porque `typescript-eslint` aún no soporta TS 7 y la prueba exige ESLint.                                                                                                                                                                                                                                                 |
+| Rutas             | **React Router 7** (data router con `lazy`)                           | Rutas reales con URL compartible; cada página que no es el catálogo se carga bajo demanda.                                                                                                                                                                                                                                                  |
+| Datos remotos     | **TanStack Query 5**                                                  | Caché por clave, `AbortSignal` para cancelar búsquedas viejas, reintentos, `keepPreviousData` al paginar y prefetch al pasar el mouse.                                                                                                                                                                                                      |
+| Estado global     | **Zustand + `persist`**                                               | El carrito es estado de cliente, no de servidor. Zustand es mínimo, tipado, sin providers y con persistencia en `localStorage` en una línea. La lógica vive en **funciones puras** (`cartLogic.ts`) que se prueban sin React. Context + useReducer obligaba a escribir más código para lo mismo, y Redux Toolkit sobraba para este alcance. |
+| Formularios       | **React Hook Form + Zod**                                             | Validación por campo con mensajes en español. El mismo esquema valida y tipa (`z.infer`).                                                                                                                                                                                                                                                   |
+| Validación de API | **Zod**                                                               | No se confía en datos externos: cada respuesta se valida antes de llegar a la UI.                                                                                                                                                                                                                                                           |
+| Estilos           | **Tailwind CSS 4** con tokens de marca en `@theme`                    | Colores y tipografías del manual Nube Lite. Mobile-first.                                                                                                                                                                                                                                                                                   |
+| Animación         | **Motion** (resortes) + CSS keyframes                                 | Microinteracciones con resorte, vuelo del producto al carrito y `layout` animations. Respeta `prefers-reduced-motion`.                                                                                                                                                                                                                      |
+| Avisos            | **Sonner**                                                            | Toasts accesibles con acción («Ver tu nube»).                                                                                                                                                                                                                                                                                               |
+| 3D                | **`<model-viewer>`** de Google                                        | Muestra el GLB animado de Bruma con una sola etiqueta, en un chunk aparte y diferido.                                                                                                                                                                                                                                                       |
+| Pruebas           | **Vitest + Testing Library**, **Playwright**                          | Unitarias para la lógica y E2E para el flujo completo y el responsive.                                                                                                                                                                                                                                                                      |
+
+---
+
+## 3. Estructura y arquitectura
+
+```
+src/
+├─ api/            # Capa de datos: no conoce React
+│  ├─ client.ts    # fetch + validación Zod + errores genéricos + /cdn para imágenes
+│  ├─ schemas.ts   # Esquemas Zod de las respuestas
+│  ├─ products.ts  # Catálogo (búsqueda + categoría + orden + paginación), detalle, categorías
+│  ├─ orders.ts    # Pedido simulado (POST /carts/add)
+│  └─ queries.ts   # queryOptions de TanStack Query
+├─ features/
+│  ├─ cart/        # cartLogic (puro y probado), store Zustand, panel «Tu nube», vuelo al carrito
+│  ├─ catalog/     # Búsqueda con debounce, burbujas de categoría, orden, paginación, tarjeta, estados
+│  └─ checkout/    # Esquema del formulario (probado) y último pedido (solo en memoria)
+├─ components/     # Piezas de marca reutilizables: Header, CartButton, Bruma, Floaties, Stars…
+├─ pages/          # Una página por ruta
+├─ lib/            # Formato de precios (US$ 59,00), hooks (debounce, inclinación 3D), categorías
+└─ app/            # Layout y router
+```
+
+Decisiones:
+
+- **Datos separados de la UI.** Los componentes solo consumen `queryOptions` y nunca llaman a `fetch`.
+- **El estado de la URL manda.** Búsqueda, categoría, orden y página viven en `?q=&categoria=&orden=&pagina=`, con un solo hook (`useCatalogParams`). Cualquier cambio de filtro vuelve a la página 1.
+- **Búsqueda sin condiciones de carrera.** Debounce de 350 ms. Cada combinación de filtros es una clave distinta de TanStack Query y la petición recibe su `AbortSignal`: una respuesta vieja nunca reemplaza la última búsqueda.
+- **Carrito:**
+  - `addItem` suma unidades en vez de duplicar líneas;
+  - `clampQuantity` mantiene la cantidad entre 1 y el stock;
+  - `cartTotals` calcula subtotal, ahorro y total;
+  - el contador del header está en todas las páginas;
+  - el carrito se persiste en `localStorage`;
+  - se muestra como panel lateral (`<dialog>` nativo, con foco atrapado y cierre con Esc) y también en la página `/carrito`.
+- **Checkout:**
+  - redirige al catálogo si el carrito está vacío;
+  - el botón se deshabilita mientras se envía el pedido;
+  - un error se puede reintentar sin perder los datos;
+  - la confirmación muestra el número de pedido y vacía el carrito.
+- **Accesibilidad:**
+  - HTML semántico, enlace «Saltar al contenido», `label` en todos los campos y errores asociados con `aria-describedby`;
+  - foco visible, `aria-pressed` en filtros, `aria-live` en contadores y textos alternativos;
+  - la tarjeta completa es un enlace sin anidar botones.
+- **Seguridad («backend» simulado y seguro):**
+  - El navegador solo habla con **rutas propias** (`/api`, `/cdn`). El proxy de Vite (en desarrollo) o los rewrites de `vercel.json` (en producción) reenvían al proveedor configurado del lado del servidor.
+  - No hay credenciales, tokens ni contraseñas en el frontend. Las peticiones van con `credentials: 'omit'` y `referrerPolicy: 'no-referrer'`.
+  - Cada respuesta se **valida con Zod**. Los errores que ve el usuario son genéricos y no exponen rutas ni detalles internos.
+  - El formulario valida longitudes, bloquea `<` y `>` y normaliza el teléfono. El pedido solo envía `id` y `cantidad`: los datos personales no salen del navegador y no se guardan. No se piden datos de tarjeta.
+  - Cabeceras: CSP estricta, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` y HSTS (en `vercel.json`; en desarrollo y preview, las mismas salvo la CSP y HSTS).
+  - No hay source maps en producción.
+  - Límite honesto: en una SPA, cualquier petición se puede ver en las DevTools. Lo que se oculta es el proveedor y cualquier secreto, que nunca llega al cliente.
+
+---
+
+## 4. Limitaciones de la API y cómo se resolvieron
+
+| Limitación                                                       | Solución                                                                                                                                                                                                                           |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/products/search` no se combina con `/products/category/{slug}` | Con categoría elegida se trae la categoría completa (`limit=0`, máximo unos 30 productos) y la búsqueda, el orden y la paginación se aplican en el cliente. Sin categoría se usa el servidor (`search`, `sortBy`, `limit`/`skip`). |
+| El orden por relevancia no existe                                | «Relevancia» es el orden natural de la API.                                                                                                                                                                                        |
+| `POST /carts/add` no persiste nada                               | Se usa como pedido simulado: el `id` que devuelve es el número de pedido.                                                                                                                                                          |
+| `/products/{id}` inexistente responde 404                        | Se distingue el 404 (página «se fue volando» con enlace al catálogo) de otros errores (estado con «Reintentar»). Los 404 no se reintentan.                                                                                         |
+| Nombres de categoría en inglés                                   | Mapa a español en `lib/categories.ts`, con el nombre de la API como respaldo.                                                                                                                                                      |
+| La API no trae `description` con `select` si no se pide          | Se pide explícitamente para que la búsqueda en cliente funcione igual.                                                                                                                                                             |
+
+---
+
+## 5. Pendiente y mejoras con más tiempo
+
+- **Despliegue público** en Vercel: `vercel.json` ya trae rewrites y cabeceras. Falta conectar la cuenta.
+- **Lighthouse ≥ 90:** medir y ajustar. El visor 3D (`three.js`, unos 290 kB gzip) ya se carga diferido, pero se podría mostrar solo la ilustración en conexiones lentas (`navigator.connection`).
+- Comprimir el GLB con Draco o Meshopt (hoy ~1,1 MB) y generar texturas KTX2.
+- Lista de deseos y modo oscuro (bonus no implementados).
+- Storybook para las piezas de marca.
+- Un BFF real (función serverless) que añada rate limiting y firme los pedidos, en lugar del proxy de reescritura.
+
+---
+
+## 6. Tiempo invertido (aprox.)
+
+| Bloque                                                                                              | Tiempo               |
+| --------------------------------------------------------------------------------------------------- | -------------------- |
+| Análisis del enunciado e informe de recursos                                                        | 20 min               |
+| Dirección de arte: exploraciones, manual Nube Lite y diseño interactivo en FigCraft (3 iteraciones) | 65 min               |
+| Rig y animaciones de Bruma (Blender CLI) y video                                                    | 20 min (en paralelo) |
+| Setup y estructura                                                                                  | 10 min               |
+| Capa de datos y catálogo (búsqueda, filtros, orden, paginación, estados)                            | 25 min               |
+| Detalle de producto                                                                                 | 10 min               |
+| Carrito y persistencia (lógica pura, store, panel, vuelo al carrito)                                | 15 min               |
+| Checkout y confirmación                                                                             | 15 min               |
+| Seguridad (proxy, Zod, cabeceras)                                                                   | 10 min               |
+| Pruebas unitarias y E2E                                                                             | 15 min               |
+| README y entrega                                                                                    | 10 min               |
+
+---
+
+## 7. Uso de IA
+
+Se usaron asistentes de IA, declarados aquí como pide la prueba. Todo el código fue revisado y se puede explicar y modificar en la revisión.
+
+| Herramienta                                  | Uso                                                                                                                                                                                                                                 |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Claude Code (Claude Opus 5.5, Anthropic)** | Asistente principal. Análisis del enunciado, propuesta de arquitectura, implementación de la app, pruebas, generación del diseño en FigCraft por script, rig y animaciones de Bruma con Blender CLI, este README y la presentación. |
+| **Codex CLI con modelo de imagen**           | Solo en la exploración inicial de diseño (tableros de referencia). No se usó para el código.                                                                                                                                        |
+| **Hunyuan 3D**                               | Modelado base de la mascota Bruma (hecho por la autora).                                                                                                                                                                            |
+| **Suite ArtCraft (FigCraft, PhotoCraft)**    | Prototipo interactivo y recorte de imágenes de producto.                                                                                                                                                                            |
+
+---
+
+## Créditos
+
+- Productos, imágenes y reseñas: [DummyJSON](https://dummyjson.com).
+- Marca Nube Lite y mascota Bruma: ficción creada para esta prueba.
+- Tipografías: Nunito (Google Fonts). Segoe UI con respaldo en Nunito Sans.
