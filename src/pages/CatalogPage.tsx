@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef } from 'react'
 import { catalogQuery, categoriesQuery } from '../api/queries'
 import { Bruma } from '../components/Bruma'
 import { Reveal } from '../components/Reveal'
+import { SkyScene } from '../components/SkyScene'
 import { Floaties, type Floaty } from '../components/Floaties'
 import { CatalogSkeleton, EmptyState, ErrorState } from '../features/catalog/CatalogStates'
 import { CategoryBubbles } from '../features/catalog/CategoryBubbles'
@@ -56,54 +57,60 @@ const FLOATING_PRODUCTS = [
 function Hero({ q, onSearch }: { q: string; onSearch: (value: string) => void }) {
   const desktop = useMediaQuery('(min-width: 1024px)')
   return (
-    <section className="relative mx-auto grid max-w-6xl gap-10 px-4 pt-14 pb-10 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pt-24 lg:pb-20">
-      <div className="relative z-10">
-        {!desktop ? (
-          <Bruma still pose="saludo" className="absolute -top-6 right-0 w-28 sm:w-40" />
-        ) : null}
-        <motion.h1
-          className="pr-24 text-[44px] leading-[1.02] tracking-tight sm:pr-36 sm:text-7xl lg:pr-0 lg:text-[96px]"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 120, damping: 18 }}
-        >
-          Comprar se siente <span className="text-cobalto">más ligero.</span>
-        </motion.h1>
-        <motion.p
-          className="mt-6 max-w-[34ch] text-lg leading-[30px] text-gris sm:text-xl"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.12 }}
-        >
-          Productos para tu día a día. Pagas con tarjeta, PSE o contraentrega, y te avisamos en cada
-          paso.
-        </motion.p>
-        <div className="mt-9">
-          <SearchBox value={q} onSearch={onSearch} />
+    <div className="relative -mt-24 overflow-hidden pt-24 sm:-mt-28 sm:pt-28">
+      <SkyScene />
+      <section className="relative mx-auto grid max-w-6xl gap-10 px-4 pt-14 pb-28 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pt-20 lg:pb-36">
+        <div className="relative z-10">
+          {!desktop ? (
+            <Bruma still pose="saludo" className="absolute -top-6 right-0 w-28 sm:w-40" />
+          ) : null}
+          <motion.h1
+            className="pr-24 text-[44px] leading-[1.02] tracking-tight text-white sm:pr-36 sm:text-7xl lg:pr-0 lg:text-[96px]"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 120, damping: 18 }}
+          >
+            Comprar se siente <span className="text-amarillo">más ligero.</span>
+          </motion.h1>
+          <motion.p
+            className="mt-6 max-w-[34ch] text-lg leading-[30px] text-white/90 sm:text-xl"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.12 }}
+          >
+            Productos para tu día a día. Pagas con tarjeta, PSE o contraentrega, y te avisamos en
+            cada paso.
+          </motion.p>
+          <div className="mt-9">
+            <SearchBox value={q} onSearch={onSearch} />
+          </div>
         </div>
-      </div>
-      <div className="relative hidden min-h-[460px] lg:block" aria-hidden="true">
-        <div className="absolute top-[18%] left-[18%] size-[360px] rounded-full bg-tinte-fuerte blur-3xl" />
-        <div className="absolute right-0 bottom-0 size-[260px] rounded-full bg-tinte-2 blur-3xl" />
-        <Floaties items={HERO_FLOATIES} />
-        {FLOATING_PRODUCTS.map((item) => (
-          <img
-            key={item.src}
-            src={item.src}
-            alt=""
-            className={`absolute animate-bob object-contain drop-shadow-[0_20px_18px_rgba(16,26,56,0.18)] ${item.className}`}
-            style={{ ['--r' as string]: `${item.r}deg`, animationDelay: `${item.delay}s` }}
-          />
-        ))}
-        <div className="absolute top-[22%] left-[22%] w-[62%]">
-          {desktop ? <Bruma pose="saludo" className="relative z-10" /> : null}
-          <div className="mx-auto -mt-4 h-7 w-2/3 rounded-[50%] bg-noche/15 blur-md" />
+        <div className="relative hidden min-h-[460px] lg:block" aria-hidden="true">
+          <Floaties items={HERO_FLOATIES} />
+          {FLOATING_PRODUCTS.map((item) => (
+            <img
+              key={item.src}
+              src={item.src}
+              alt=""
+              className={`absolute animate-bob object-contain drop-shadow-[0_20px_18px_rgba(16,26,56,0.18)] ${item.className}`}
+              style={{ ['--r' as string]: `${item.r}deg`, animationDelay: `${item.delay}s` }}
+            />
+          ))}
+          <div className="absolute top-[22%] left-[22%] w-[62%]">
+            {desktop ? <Bruma pose="saludo" className="relative z-10" /> : null}
+            {/* Podio amarillo, como en la ilustración de referencia */}
+            <div className="relative mx-auto -mt-10 h-14 w-[78%]">
+              <div className="absolute inset-x-0 top-4 h-10 rounded-[50%] bg-[#e9d85a]" />
+              <div className="absolute inset-x-0 top-4 h-6 bg-[#e9d85a]" />
+              <div className="absolute inset-x-0 top-0 h-9 rounded-[50%] bg-amarillo shadow-[inset_0_-4px_0_rgba(0,0,0,0.04)]" />
+            </div>
+          </div>
+          <span className="absolute top-[24%] right-[6%] z-20 -rotate-6 rounded-full bg-noche px-4 py-2 text-sm font-bold text-white">
+            Envío gratis
+          </span>
         </div>
-        <span className="absolute top-[24%] right-[6%] z-20 -rotate-6 rounded-full bg-noche px-4 py-2 text-sm font-bold text-white">
-          Envío gratis
-        </span>
-      </div>
-    </section>
+      </section>
+    </div>
   )
 }
 

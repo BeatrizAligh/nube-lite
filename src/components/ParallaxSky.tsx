@@ -1,4 +1,5 @@
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { CloudBank } from './SkyScene'
 
 /** Nube esponjosa hecha con círculos (dibujo propio, sin recursos externos). */
 function Puff({ className }: { className: string }) {
@@ -41,33 +42,19 @@ export function ParallaxSky() {
         <Puff className="absolute top-[210%] left-[8%] w-72 animate-[deriva_50s_ease-in-out_infinite] opacity-90" />
       </motion.div>
 
-      {/* Cordillera lejana. La base sólida de 600 px evita que se vea el borde al subir. */}
+      {/* Bancos de nubes (lejanos y cercanos) con base sólida para no mostrar bordes. */}
       <motion.div
-        className="absolute inset-x-0 bottom-[calc(-6vh-600px)] text-tinte"
+        className="absolute inset-x-0 bottom-[calc(-4vh-600px)] text-tinte"
         style={{ y: montanas }}
       >
-        <svg viewBox="0 0 1440 320" preserveAspectRatio="none" className="block h-[34vh] w-full">
-          <path
-            fill="currentColor"
-            d="M0 320V190l120-70 110 50 130-100 140 90 120-50 140 80 140-100 140 60 140-70 140 80 120-40v200Z"
-          />
-          <path
-            fill="var(--color-superficie)"
-            opacity="0.7"
-            d="M360 70l-34 26 18 4 16-12 18 14 16-6zM900 90l-30 24 16 2 14-10 16 12 16-6zM1180 80l-28 22 15 3 13-9 15 11 14-5z"
-          />
-        </svg>
+        <CloudBank className="block h-[22vh] w-full" />
         <div className="-mt-px h-[600px] bg-current" />
       </motion.div>
-
-      {/* Colinas cercanas, con la misma base sólida. */}
       <motion.div
-        className="absolute inset-x-0 bottom-[calc(-10vh-600px)] text-tinte-fuerte opacity-80"
+        className="absolute inset-x-0 bottom-[calc(-10vh-600px)] text-tinte-fuerte opacity-70"
         style={{ y: colinas }}
       >
-        <svg viewBox="0 0 1440 320" preserveAspectRatio="none" className="block h-[26vh] w-full">
-          <path fill="currentColor" d="M0 320V240q180-90 360-10t360-10 360 20 360-40v120Z" />
-        </svg>
+        <CloudBank className="block h-[18vh] w-full" />
         <div className="-mt-px h-[600px] bg-current" />
       </motion.div>
 
