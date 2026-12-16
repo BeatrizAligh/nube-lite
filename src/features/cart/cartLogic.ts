@@ -56,13 +56,23 @@ export function addItem(items: CartItem[], product: Product, quantity = 1): Cart
   if (!existing) return [...items, toCartItem(product, quantity)]
   return items.map((item) =>
     item.id === product.id
-      ? {
-          ...item,
-          stock: product.stock,
-          quantity: clampQuantity(item.quantity + quantity, product.stock),
-        }
+      ? // Se refrescan precio, descuento y stock con los datos más recientes.
+        toCartItem(product, clampQuantity(item.quantity + quantity, product.stock))
       : item,
   )
+}
+
+/** Descuenta del carrito las unidades ya pedidas (lo agregado durante el envío se conserva). */
+export function subtractOrdered(
+  items: CartItem[],
+  ordered: { id: number; quantity: number }[],
+): CartItem[] {
+  return items
+    .map((item) => {
+      const sent = ordered.find((line) => line.id === item.id)?.quantity ?? 0
+      return { ...item, quantity: item.quantity - sent }
+    })
+    .filter((item) => item.quantity > 0)
 }
 
 export function setQuantity(items: CartItem[], id: number, quantity: number): CartItem[] {

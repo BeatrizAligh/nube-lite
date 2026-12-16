@@ -4,11 +4,8 @@ import type { ZodType } from 'zod'
  * El navegador solo conoce una ruta propia (/api). El proxy (Vite en desarrollo,
  * rewrites de Vercel en producción) la reenvía al proveedor configurado en el servidor.
  */
-const API_BASE: string | undefined = import.meta.env.VITE_API_BASE_URL
-
-if (!API_BASE) {
-  throw new Error('Falta VITE_API_BASE_URL en el archivo .env (ver .env.example).')
-}
+const API_BASE: string = import.meta.env.VITE_API_BASE_URL || '/api'
+const TIMEOUT_MS = 15_000
 
 export class ApiError extends Error {
   readonly status: number
@@ -29,10 +26,23 @@ interface RequestOptions<T> {
 
 /** Petición con validación de la respuesta: nunca se confía en datos externos sin revisarlos. */
 export async function request<T>(path: string, options: RequestOptions<T>): Promise<T> {
+  try {
+    return await send(path, options)
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'TimeoutError') {
+      throw new ApiError(408, 'La conexión tardó demasiado.')
+    }
+    throw error
+  }
+}
+
+async function send<T>(path: string, options: RequestOptions<T>): Promise<T> {
   const { schema, signal, method = 'GET', body } = options
+  // Plazo máximo: una petición colgada termina en un error recuperable (botón Reintentar).
+  const timeout = AbortSignal.timeout(TIMEOUT_MS)
   const response = await fetch(`${API_BASE}${path}`, {
     method,
-    signal,
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     headers: {
@@ -59,6 +69,7 @@ export async function request<T>(path: string, options: RequestOptions<T>): Prom
 export function publicImage(url: string): string {
   try {
     const parsed = new URL(url, window.location.origin)
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return ''
     if (parsed.origin === window.location.origin) return parsed.pathname
     return `/cdn${parsed.pathname}`
   } catch {

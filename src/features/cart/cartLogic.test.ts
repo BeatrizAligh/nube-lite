@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { Product } from '../../api/types'
-import { addItem, cartTotals, clampQuantity, removeItem, setQuantity } from './cartLogic'
+import {
+  addItem,
+  cartTotals,
+  clampQuantity,
+  removeItem,
+  setQuantity,
+  subtractOrdered,
+} from './cartLogic'
 
 const product = (overrides: Partial<Product> = {}): Product => ({
   id: 1,
@@ -67,5 +74,15 @@ describe('cartTotals', () => {
 
   it('devuelve ceros con el carrito vacío', () => {
     expect(cartTotals([])).toEqual({ subtotal: 0, total: 0, savings: 0, count: 0 })
+  })
+
+  it('al confirmar, solo descuenta las unidades que se pidieron', () => {
+    const items = addItem(addItem([], product(), 2), product({ id: 99 }), 1)
+    const left = subtractOrdered(items, [
+      { id: 1, quantity: 1 },
+      { id: 99, quantity: 1 },
+    ])
+    expect(left).toHaveLength(1)
+    expect(left[0]?.quantity).toBe(1)
   })
 })

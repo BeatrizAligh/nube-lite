@@ -13,7 +13,7 @@ import {
   type CheckoutData,
   type CheckoutInput,
 } from '../features/checkout/checkoutSchema'
-import { useOrderStore } from '../features/checkout/orderStore'
+import { useOrderStore, type ConfirmedOrder } from '../features/checkout/orderStore'
 import { formatUsd } from '../lib/format'
 
 interface FieldProps {
@@ -58,9 +58,14 @@ function Field({ id, label, error, className = '', children }: FieldProps) {
 const inputClass =
   'h-14 w-full rounded-[18px] border-2 border-transparent bg-blanco px-5 text-[17px] transition-colors outline-none placeholder:text-gris-claro focus-visible:border-cobalto focus-visible:bg-white aria-[invalid=true]:border-error'
 
+interface OrderSnapshot {
+  firstName: string
+  order: ConfirmedOrder
+}
+
 export function CheckoutPage() {
   const items = useCartStore((state) => state.items)
-  const clear = useCartStore((state) => state.clear)
+  const settle = useCartStore((state) => state.settle)
   const saveOrder = useOrderStore((state) => state.set)
   const navigate = useNavigate()
   const totals = cartTotals(items)
@@ -84,36 +89,40 @@ export function CheckoutPage() {
   })
   const payment = useWatch({ control, name: 'pago' })
 
+  // El pedido viaja como instantánea: lo que se edite durante el envío no se mezcla.
+  // onSuccess vive en las opciones de la mutación, así se aplica aunque la página se desmonte.
   const order = useMutation({
-    mutationFn: () => createOrder(items.map((item) => ({ id: item.id, quantity: item.quantity }))),
+    mutationFn: (snapshot: OrderSnapshot) =>
+      createOrder(snapshot.order.lines.map((line) => ({ id: line.id, quantity: line.quantity }))),
+    onSuccess: (cart, snapshot) => {
+      saveOrder({ ...snapshot.order, id: cart.id }, snapshot.firstName)
+      settle(snapshot.order.lines)
+    },
   })
 
-  // HU-05: sin productos no hay checkout (salvo justo después de confirmar).
-  if (items.length === 0 && !order.isSuccess) return <Navigate to="/productos" replace />
+  // HU-05: sin productos no hay checkout (salvo mientras se envía o justo después de confirmar).
+  if (items.length === 0 && order.isIdle) return <Navigate to="/productos" replace />
 
   const onSubmit = (data: CheckoutData) => {
     if (order.isPending) return
-    order.mutate(undefined, {
-      onSuccess: (cart) => {
-        saveOrder(
-          {
-            id: cart.id,
-            units: totals.count,
-            total: totals.total,
-            savings: totals.savings,
-            payment: PAYMENT_METHODS.find((method) => method.value === data.pago)?.label ?? '',
-            lines: items.map((item) => ({
-              id: item.id,
-              title: item.title,
-              quantity: item.quantity,
-              subtotal: lineSubtotal(item),
-            })),
-          },
-          data.nombre.split(' ')[0] ?? '',
-        )
-        clear()
-        navigate('/checkout/confirmacion', { replace: true })
+    const snapshot: OrderSnapshot = {
+      firstName: data.nombre.split(' ')[0] ?? '',
+      order: {
+        id: 0,
+        units: totals.count,
+        total: totals.total,
+        savings: totals.savings,
+        payment: PAYMENT_METHODS.find((method) => method.value === data.pago)?.label ?? '',
+        lines: items.map((item) => ({
+          id: item.id,
+          title: item.title,
+          quantity: item.quantity,
+          subtotal: lineSubtotal(item),
+        })),
       },
+    }
+    order.mutate(snapshot, {
+      onSuccess: () => navigate('/checkout/confirmacion', { replace: true }),
     })
   }
 

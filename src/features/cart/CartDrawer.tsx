@@ -11,7 +11,11 @@ function Panel({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const dialog = ref.current
     if (dialog && !dialog.open) dialog.showModal()
-    return () => dialog?.close()
+    return () => {
+      dialog?.close()
+      // El diálogo ya salió: el header deja de estar inerte y el foco vuelve al carrito.
+      document.getElementById(CART_TARGET_ID)?.focus()
+    }
   }, [])
 
   return (
@@ -55,13 +59,5 @@ export function CartDrawer() {
     close()
   }, [pathname, close])
 
-  // Al cerrar, el foco vuelve al botón del carrito (no se pierde en <body>).
-  const closeAndRestoreFocus = () => {
-    close()
-    window.requestAnimationFrame(() => document.getElementById(CART_TARGET_ID)?.focus())
-  }
-
-  return (
-    <AnimatePresence>{isOpen ? <Panel onClose={closeAndRestoreFocus} /> : null}</AnimatePresence>
-  )
+  return <AnimatePresence>{isOpen ? <Panel onClose={close} /> : null}</AnimatePresence>
 }

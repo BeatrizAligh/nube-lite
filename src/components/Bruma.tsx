@@ -1,9 +1,9 @@
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { lazy, Suspense, type CSSProperties } from 'react'
 
 export type BrumaPose = 'saludo' | 'explora' | 'celebra'
 
-const MODEL_URL: string | undefined = import.meta.env.VITE_BRUMA_MODEL_URL
+const MODEL_URL: string = import.meta.env.VITE_BRUMA_MODEL_URL ?? '/bruma/bruma.glb'
 const BrumaModel = lazy(() => import('./BrumaModel'))
 
 interface BrumaProps {
@@ -29,6 +29,8 @@ export function Bruma({
   decorative = true,
   still = false,
 }: BrumaProps) {
+  // Con movimiento reducido no se carga el modelo animado: queda la ilustración.
+  const reduce = useReducedMotion()
   const fallback = (
     <img
       src="/bruma/bruma.webp"
@@ -45,7 +47,7 @@ export function Bruma({
       whileHover={{ scale: 1.06, rotate: -4 }}
       transition={{ type: 'spring', stiffness: 300, damping: 14 }}
     >
-      {MODEL_URL && !still ? (
+      {MODEL_URL && !still && !reduce ? (
         <Suspense fallback={fallback}>
           <BrumaModel src={MODEL_URL} pose={pose} />
         </Suspense>

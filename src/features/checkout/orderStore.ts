@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 
@@ -16,6 +17,22 @@ export interface ConfirmedOrder {
   payment: string
   lines: OrderLineSummary[]
 }
+
+const storedOrder = z.object({
+  id: z.number().int(),
+  units: z.number().int().nonnegative(),
+  total: z.number().nonnegative(),
+  savings: z.number().nonnegative(),
+  payment: z.string(),
+  lines: z.array(
+    z.object({
+      id: z.number().int(),
+      title: z.string(),
+      quantity: z.number().int().positive(),
+      subtotal: z.number().nonnegative(),
+    }),
+  ),
+})
 
 interface OrderState {
   last: ConfirmedOrder | null
@@ -36,6 +53,12 @@ export const useOrderStore = create<OrderState>()(
       name: 'nube-lite-pedido',
       storage: createJSONStorage(() => sessionStorage),
       partialize: (state) => ({ last: state.last }),
+      version: 1,
+      // Un registro viejo o alterado se descarta: la página redirige al catálogo.
+      merge: (persisted, current) => {
+        const parsed = storedOrder.safeParse((persisted as { last?: unknown } | null)?.last)
+        return { ...current, last: parsed.success ? parsed.data : null }
+      },
     },
   ),
 )

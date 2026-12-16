@@ -26,12 +26,13 @@ const SECURITY_HEADERS = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
 }
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   // Variables solo de servidor: no llevan prefijo VITE_ y nunca llegan al navegador.
   const env = loadEnv(mode, process.cwd(), '')
   const api = env.API_UPSTREAM_URL
   const cdn = env.CDN_UPSTREAM_URL
-  if (mode !== 'test' && (!api || !cdn)) {
+  // Solo el servidor local (dev/preview) necesita los destinos; en Vercel los define vercel.json.
+  if (command === 'serve' && mode !== 'test' && (!api || !cdn)) {
     throw new Error('Faltan API_UPSTREAM_URL y CDN_UPSTREAM_URL en .env (ver .env.example).')
   }
 

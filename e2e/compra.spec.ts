@@ -66,3 +66,13 @@ test('capturas responsive', async ({ page }, info) => {
     expect(overflow, `sin scroll horizontal a ${width}px`).toBeLessThanOrEqual(0)
   }
 })
+
+test('el panel del carrito devuelve el foco al botón al cerrarse con Escape', async ({ page }) => {
+  await page.goto('/productos')
+  const cart = page.getByRole('button', { name: /Abrir tu carrito/ })
+  await cart.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(cart).toBeFocused()
+})

@@ -1,35 +1,45 @@
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { useDebouncedValue } from '../../lib/useDebouncedValue'
 
 interface SearchBoxProps {
   value: string
   onSearch: (value: string) => void
 }
 
+const DEBOUNCE_MS = 350
 const SUGGESTIONS = ['Mochila', 'Lámpara', 'Perfume', 'Reloj', 'Gafas']
 
 /** Búsqueda con debounce de 350 ms. Sincroniza con la URL en ambos sentidos. */
 export function SearchBox({ value, onSearch }: SearchBoxProps) {
   const [text, setText] = useState(value)
-  const debounced = useDebouncedValue(text, 350)
   const lastSent = useRef(value)
+  const timer = useRef<number | undefined>(undefined)
 
-  // La URL cambió desde fuera (atrás/adelante, limpiar filtros): reflejarlo en el campo.
+  // La URL cambió desde fuera (atrás/adelante, limpiar filtros): se cancela la búsqueda
+  // pendiente para que nunca reescriba la URL con un término anterior.
   useEffect(() => {
     if (value !== lastSent.current) {
+      window.clearTimeout(timer.current)
       lastSent.current = value
       setText(value)
     }
   }, [value])
 
-  useEffect(() => {
-    const next = debounced.trim()
-    if (next !== lastSent.current) {
-      lastSent.current = next
-      onSearch(next)
-    }
-  }, [debounced, onSearch])
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+
+  const send = (next: string) => {
+    window.clearTimeout(timer.current)
+    const trimmed = next.trim()
+    if (trimmed === lastSent.current) return
+    lastSent.current = trimmed
+    onSearch(trimmed)
+  }
+
+  const type = (next: string) => {
+    setText(next)
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => send(next), DEBOUNCE_MS)
+  }
 
   return (
     <div>
@@ -37,8 +47,7 @@ export function SearchBox({ value, onSearch }: SearchBoxProps) {
         role="search"
         onSubmit={(event) => {
           event.preventDefault()
-          lastSent.current = text.trim()
-          onSearch(text.trim())
+          send(text)
         }}
         className="relative max-w-[720px]"
       >
@@ -49,7 +58,7 @@ export function SearchBox({ value, onSearch }: SearchBoxProps) {
           id="buscar"
           type="search"
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => type(event.target.value)}
           placeholder="¿Qué se te antoja hoy?"
           autoComplete="off"
           className="h-16 w-full rounded-full bg-white pr-20 pl-7 text-lg shadow-[0_18px_44px_rgba(16,26,56,0.08)] transition-shadow outline-none placeholder:text-gris focus-visible:shadow-[0_0_0_3px_#2447EE,0_18px_44px_rgba(36,71,238,0.18)] sm:h-20 sm:pl-9 sm:text-[21px] [&::-webkit-search-cancel-button]:hidden"
@@ -80,7 +89,10 @@ export function SearchBox({ value, onSearch }: SearchBoxProps) {
           <li key={suggestion}>
             <button
               type="button"
-              onClick={() => setText(suggestion)}
+              onClick={() => {
+                setText(suggestion)
+                send(suggestion)
+              }}
               className="rounded-full bg-tinte px-4 py-2 text-[15px] font-semibold transition-[transform,background-color,border-color,box-shadow,color] hover:-translate-y-0.5 hover:bg-[#dce3ff]"
             >
               {suggestion}

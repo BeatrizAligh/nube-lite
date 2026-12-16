@@ -2,7 +2,14 @@ import { z } from 'zod'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import type { Product } from '../../api/types'
-import { addItem, clampQuantity, removeItem, setQuantity, type CartItem } from './cartLogic'
+import {
+  addItem,
+  clampQuantity,
+  removeItem,
+  setQuantity,
+  subtractOrdered,
+  type CartItem,
+} from './cartLogic'
 
 const storedItem = z.object({
   id: z.number().int().positive(),
@@ -37,6 +44,7 @@ interface CartState {
   setQuantity: (id: number, quantity: number) => void
   remove: (id: number) => void
   clear: () => void
+  settle: (ordered: { id: number; quantity: number }[]) => void
   open: () => void
   close: () => void
 }
@@ -56,6 +64,7 @@ export const useCartStore = create<CartState>()(
         set((state) => ({ items: setQuantity(state.items, id, quantity) })),
       remove: (id) => set((state) => ({ items: removeItem(state.items, id) })),
       clear: () => set({ items: [] }),
+      settle: (ordered) => set((state) => ({ items: subtractOrdered(state.items, ordered) })),
       open: () => set({ isOpen: true }),
       close: () => set({ isOpen: false }),
     }),

@@ -40,7 +40,7 @@ export function CartButton() {
             exit={{ y: 50, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 380, damping: 14 }}
           >
-            <Bruma pose="celebra" float={false} />
+            <Bruma still pose="celebra" float={false} />
           </motion.div>
         ) : null}
       </AnimatePresence>

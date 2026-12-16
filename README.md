@@ -10,7 +10,7 @@ Mini e-commerce (catálogo, detalle, carrito y checkout simulado) hecho con **Re
 
 ## 1. Instalar, ejecutar y probar
 
-Requisitos: Node 20+ (probado con Node 24) y npm 10+.
+Requisitos: Node 22.12+ o 24 (lo exige Vitest; probado con Node 24) y npm 10+.
 
 ```bash
 npm install
