@@ -81,7 +81,7 @@ export function SearchBox({ value, onSearch }: SearchBoxProps) {
             <button
               type="button"
               onClick={() => setText(suggestion)}
-              className="rounded-full bg-tinte px-4 py-2 text-[15px] font-semibold transition-all hover:-translate-y-0.5 hover:bg-[#dce3ff]"
+              className="rounded-full bg-tinte px-4 py-2 text-[15px] font-semibold transition-[transform,background-color,border-color,box-shadow,color] hover:-translate-y-0.5 hover:bg-[#dce3ff]"
             >
               {suggestion}
             </button>

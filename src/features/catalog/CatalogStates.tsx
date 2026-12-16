@@ -31,7 +31,7 @@ interface ActionProps {
 export function EmptyState({ title, description, actionLabel, onAction }: ActionProps) {
   return (
     <div className="flex flex-col items-center gap-3 py-16 text-center">
-      <Bruma pose="explora" className="w-44" />
+      <Bruma still pose="explora" className="w-44" />
       <h3 className="mt-2 text-3xl">{title}</h3>
       <p className="max-w-sm text-gris">{description}</p>
       <button

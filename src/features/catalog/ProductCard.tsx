@@ -40,7 +40,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
         transition={{ type: 'spring', stiffness: 300, damping: 18 }}
       >
         <span
-          className="absolute inset-x-[18%] bottom-[14%] h-5 rounded-[50%] bg-noche/20 blur-[9px] transition-all duration-300 group-hover:inset-x-[24%] group-hover:bg-noche/12"
+          className="absolute inset-x-[18%] bottom-[14%] h-5 rounded-[50%] bg-noche/20 blur-[9px] transition-[opacity,transform] duration-300 group-hover:scale-x-75 group-hover:opacity-60"
           aria-hidden="true"
         />
         <span
@@ -63,18 +63,18 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
           </span>
         ) : null}
       </motion.div>
-      <div className="mt-5 grid grid-cols-[1fr_auto] items-end gap-x-3 px-1">
+      <div className="mt-5 grid grid-cols-1 items-end gap-x-3 px-1 sm:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">
           <h3 className="line-clamp-2 min-h-12 font-sans text-lg leading-6 font-semibold">
             <Link
               to={`/productos/${product.id}`}
-              className="rounded-md after:absolute after:inset-0 after:rounded-[40px] after:content-[''] focus-visible:outline-none"
+              className="rounded-md after:absolute after:inset-0 after:rounded-[40px] after:content-[''] focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-4 focus-visible:after:outline-cobalto"
             >
               {product.title}
             </Link>
           </h3>
           <Stars rating={product.rating} className="mt-1.5" />
-          <p className="mt-1.5 font-display text-[26px] leading-8 font-black tabular-nums">
+          <p className="mt-1.5 font-display text-xl leading-7 font-black whitespace-nowrap tabular-nums sm:text-[26px] sm:leading-8">
             {formatUsd(price)}
           </p>
           {discount > 0 ? (
@@ -89,7 +89,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
           disabled={out}
           onClick={() => addToCart(product, 1, imageRef.current)}
           aria-label={out ? `${product.title} agotado` : `Agregar ${product.title} al carrito`}
-          className="relative z-10 grid size-14 place-items-center rounded-full bg-cobalto text-white shadow-[0_10px_20px_rgba(36,71,238,0.35)] transition-colors hover:bg-cobalto-hondo disabled:bg-gris-claro"
+          className="absolute top-3 right-3 z-10 grid size-11 shrink-0 place-items-center sm:relative sm:top-auto sm:right-auto sm:size-14 rounded-full bg-cobalto text-white shadow-[0_10px_20px_rgba(36,71,238,0.35)] transition-colors hover:bg-cobalto-hondo disabled:bg-gris-claro"
           whileHover={{ scale: 1.1, rotate: 90 }}
           whileTap={{ scale: 0.8 }}
           transition={{ type: 'spring', stiffness: 400, damping: 12 }}

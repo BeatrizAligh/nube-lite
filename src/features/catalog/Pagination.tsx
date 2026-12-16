@@ -16,7 +16,8 @@ function pageList(page: number, pages: number): (number | 'gap')[] {
   return result
 }
 
-const base = 'grid h-12 min-w-12 place-items-center rounded-full px-4 font-semibold transition-all'
+const base =
+  'grid h-12 min-w-12 place-items-center rounded-full px-4 font-semibold transition-[transform,background-color,border-color,box-shadow,color]'
 
 export function Pagination({ page, pages, onChange }: PaginationProps) {
   if (pages <= 1) return null

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useRef } from 'react'
-import { catalogQuery } from '../api/queries'
+import { catalogQuery, categoriesQuery } from '../api/queries'
 import { Bruma } from '../components/Bruma'
 import { Floaties, type Floaty } from '../components/Floaties'
 import { CatalogSkeleton, EmptyState, ErrorState } from '../features/catalog/CatalogStates'
@@ -12,6 +12,7 @@ import { SearchBox } from '../features/catalog/SearchBox'
 import { SortPills } from '../features/catalog/SortPills'
 import { useCatalogParams } from '../features/catalog/useCatalogParams'
 import { HERO_IMAGES, categoryLabel } from '../lib/categories'
+import { useMediaQuery } from '../lib/useMediaQuery'
 
 const HERO_FLOATIES: Floaty[] = [
   { kind: 'destello', x: 58, y: 8, size: 30, tone: 'amarillo' },
@@ -50,10 +51,13 @@ const FLOATING_PRODUCTS = [
 ]
 
 function Hero({ q, onSearch }: { q: string; onSearch: (value: string) => void }) {
+  const desktop = useMediaQuery('(min-width: 1024px)')
   return (
     <section className="relative mx-auto grid max-w-6xl gap-10 px-4 pt-14 pb-10 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pt-24 lg:pb-20">
       <div className="relative z-10">
-        <Bruma pose="saludo" className="absolute -top-6 right-0 w-28 sm:w-40 lg:hidden" />
+        {!desktop ? (
+          <Bruma still pose="saludo" className="absolute -top-6 right-0 w-28 sm:w-40" />
+        ) : null}
         <motion.h1
           className="pr-24 text-[44px] leading-[1.02] tracking-tight sm:pr-36 sm:text-7xl lg:pr-0 lg:text-[96px]"
           initial={{ opacity: 0, y: 24 }}
@@ -89,7 +93,7 @@ function Hero({ q, onSearch }: { q: string; onSearch: (value: string) => void })
           />
         ))}
         <div className="absolute top-[22%] left-[22%] w-[62%]">
-          <Bruma pose="saludo" className="relative z-10" />
+          {desktop ? <Bruma pose="saludo" className="relative z-10" /> : null}
           <div className="mx-auto -mt-4 h-7 w-2/3 rounded-[50%] bg-noche/15 blur-md" />
         </div>
         <span className="absolute top-[24%] right-[6%] z-20 -rotate-6 rounded-full bg-noche px-4 py-2 text-sm font-bold text-white">
@@ -103,6 +107,19 @@ function Hero({ q, onSearch }: { q: string; onSearch: (value: string) => void })
 export function CatalogPage() {
   const { query, update } = useCatalogParams()
   const { data, isPending, isError, isPlaceholderData, refetch } = useQuery(catalogQuery(query))
+  const { data: categories } = useQuery(categoriesQuery())
+  const reduce = useReducedMotion()
+  const unknownCategory =
+    Boolean(query.category) &&
+    Boolean(categories) &&
+    !categories?.some((category) => category.slug === query.category)
+
+  // ?pagina= fuera de rango: se lleva a la última página válida.
+  useEffect(() => {
+    if (data && !isPlaceholderData && data.total > 0 && query.page > data.pages) {
+      update({ page: data.pages }, { replace: true })
+    }
+  }, [data, isPlaceholderData, query.page, update])
   const resultsRef = useRef<HTMLElement>(null)
   const lastPage = useRef(query.page)
 
@@ -112,15 +129,17 @@ export function CatalogPage() {
   useEffect(() => {
     if (lastPage.current === query.page) return
     lastPage.current = query.page
-    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [query.page])
+    resultsRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  }, [query.page, reduce])
 
   const clearFilters = () => update({ q: '', category: '', sort: 'relevancia' })
-  const heading = query.q
-    ? `Resultados para “${query.q}”`
-    : query.category
-      ? categoryLabel(query.category)
-      : 'Ofertas del día'
+  const heading = unknownCategory
+    ? 'Categoría no encontrada'
+    : query.q
+      ? `Resultados para “${query.q}”`
+      : query.category
+        ? categoryLabel(query.category)
+        : 'Ofertas del día'
 
   return (
     <>
@@ -162,9 +181,15 @@ export function CatalogPage() {
               actionLabel="Reintentar"
               onAction={() => void refetch()}
             />
-          ) : data && data.products.length === 0 ? (
+          ) : unknownCategory || (data && data.products.length === 0) ? (
             <EmptyState
-              title={query.q ? `No encontramos “${query.q}”` : 'No hay productos aquí'}
+              title={
+                unknownCategory
+                  ? 'Esa categoría no existe'
+                  : query.q
+                    ? `No encontramos “${query.q}”`
+                    : 'No hay productos aquí'
+              }
               description="Prueba con otra palabra o quita el filtro de categoría."
               actionLabel="Limpiar filtros"
               onAction={clearFilters}
@@ -193,7 +218,7 @@ export function CatalogPage() {
           ) : null}
         </div>
 
-        {data ? (
+        {data && !unknownCategory ? (
           <Pagination
             page={query.page}
             pages={data.pages}
