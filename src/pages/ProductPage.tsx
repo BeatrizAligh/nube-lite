@@ -148,6 +148,11 @@ function ProductDetail({ id }: { id: string | undefined }) {
                   ref={imageRef}
                   key={mainImage}
                   src={mainImage}
+                  // En móvil basta la foto de estudio de 600 px; en escritorio, la de 1000 px.
+                  srcSet={
+                    isPhoto && photoSmall ? `${photoSmall} 600w, ${mainImage} 1000w` : undefined
+                  }
+                  sizes={isPhoto ? '(min-width: 1024px) 520px, 90vw' : undefined}
                   alt={`${product.title}, imagen ${selected + 1} de ${gallery.length}`}
                   className={
                     isPhoto
