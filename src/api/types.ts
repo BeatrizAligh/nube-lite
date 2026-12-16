@@ -1,38 +1,10 @@
-export interface Review {
-  rating: number
-  comment: string
-  date: string
-  reviewerName: string
-  reviewerEmail: string
-}
+import type { z } from 'zod'
+import type { categoriesSchema, productPageSchema, productSchema, reviewSchema } from './schemas'
 
-export interface Product {
-  id: number
-  title: string
-  description: string
-  category: string
-  price: number
-  discountPercentage: number
-  rating: number
-  stock: number
-  brand?: string
-  thumbnail: string
-  images: string[]
-  reviews?: Review[]
-}
-
-export interface ProductPage {
-  products: Product[]
-  total: number
-  skip: number
-  limit: number
-}
-
-export interface Category {
-  slug: string
-  name: string
-  url: string
-}
+export type Review = z.infer<typeof reviewSchema>
+export type Product = z.infer<typeof productSchema>
+export type ProductPage = z.infer<typeof productPageSchema>
+export type Category = z.infer<typeof categoriesSchema>[number]
 
 export type SortOption = 'relevancia' | 'precio-asc' | 'precio-desc' | 'calificacion'
 
@@ -54,10 +26,4 @@ export interface OrderLine {
   quantity: number
 }
 
-export interface CreatedCart {
-  id: number
-  total: number
-  discountedTotal: number
-  totalProducts: number
-  totalQuantity: number
-}
+export type { CreatedCart } from './orderTypes'

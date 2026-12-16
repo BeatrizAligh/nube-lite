@@ -1,4 +1,5 @@
 import { request } from './client'
+import { categoriesSchema, productPageSchema, productSchema } from './schemas'
 import type {
   CatalogQuery,
   CatalogResult,
@@ -9,8 +10,9 @@ import type {
 } from './types'
 
 export const PAGE_SIZE = 12
+export const MAX_QUERY = 60
 
-const FIELDS = 'title,price,discountPercentage,rating,stock,thumbnail,category,brand'
+const FIELDS = 'title,description,price,discountPercentage,rating,stock,thumbnail,category,brand'
 
 const SORT_PARAMS: Record<SortOption, { sortBy: string; order: 'asc' | 'desc' } | null> = {
   relevancia: null,
@@ -41,8 +43,13 @@ function matches(product: Product, q: string): boolean {
  * - Con categoría: se trae la categoría completa (máx. ~30 productos) y se filtra,
  *   ordena y pagina en el cliente. Así la combinación siempre es correcta.
  */
-export async function fetchCatalog(query: CatalogQuery, signal?: AbortSignal): Promise<CatalogResult> {
-  const { q, category, sort, page } = query
+export async function fetchCatalog(
+  query: CatalogQuery,
+  signal?: AbortSignal,
+): Promise<CatalogResult> {
+  const { category, sort, page } = query
+  // La búsqueda se limita y normaliza antes de salir hacia la API.
+  const q = query.q.slice(0, MAX_QUERY).trim()
   const skip = (page - 1) * PAGE_SIZE
   const params = new URLSearchParams()
 
@@ -50,9 +57,12 @@ export async function fetchCatalog(query: CatalogQuery, signal?: AbortSignal): P
     params.set('limit', '0')
     const data = await request<ProductPage>(
       `/products/category/${encodeURIComponent(category)}?${params.toString()}`,
-      { signal },
+      { signal, schema: productPageSchema },
     )
-    const filtered = sortLocally(q ? data.products.filter((p) => matches(p, q)) : data.products, sort)
+    const filtered = sortLocally(
+      q ? data.products.filter((p) => matches(p, q)) : data.products,
+      sort,
+    )
     return {
       products: filtered.slice(skip, skip + PAGE_SIZE),
       total: filtered.length,
@@ -69,7 +79,10 @@ export async function fetchCatalog(query: CatalogQuery, signal?: AbortSignal): P
     params.set('order', sortParams.order)
   }
   const path = q ? `/products/search?q=${encodeURIComponent(q)}&` : '/products?'
-  const data = await request<ProductPage>(`${path}${params.toString()}`, { signal })
+  const data = await request<ProductPage>(`${path}${params.toString()}`, {
+    signal,
+    schema: productPageSchema,
+  })
   return {
     products: data.products,
     total: data.total,
@@ -78,9 +91,9 @@ export async function fetchCatalog(query: CatalogQuery, signal?: AbortSignal): P
 }
 
 export function fetchCategories(signal?: AbortSignal): Promise<Category[]> {
-  return request<Category[]>('/products/categories', { signal })
+  return request<Category[]>('/products/categories', { signal, schema: categoriesSchema })
 }
 
 export function fetchProduct(id: number, signal?: AbortSignal): Promise<Product> {
-  return request<Product>(`/products/${id}`, { signal })
+  return request<Product>(`/products/${id}`, { signal, schema: productSchema })
 }

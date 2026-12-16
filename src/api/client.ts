@@ -1,7 +1,13 @@
-const API_URL: string | undefined = import.meta.env.VITE_API_URL
+import type { ZodType } from 'zod'
 
-if (!API_URL) {
-  throw new Error('Falta VITE_API_URL en el archivo .env (ver .env.example).')
+/**
+ * El navegador solo conoce una ruta propia (/api). El proxy (Vite en desarrollo,
+ * rewrites de Vercel en producción) la reenvía al proveedor configurado en el servidor.
+ */
+const API_BASE: string | undefined = import.meta.env.VITE_API_BASE_URL
+
+if (!API_BASE) {
+  throw new Error('Falta VITE_API_BASE_URL en el archivo .env (ver .env.example).')
 }
 
 export class ApiError extends Error {
@@ -14,22 +20,41 @@ export class ApiError extends Error {
   }
 }
 
-interface RequestOptions {
+interface RequestOptions<T> {
+  schema: ZodType<T>
   signal?: AbortSignal
   method?: 'GET' | 'POST'
   body?: unknown
 }
 
-export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { signal, method = 'GET', body } = options
-  const response = await fetch(`${API_URL}${path}`, {
+/** Petición con validación de la respuesta: nunca se confía en datos externos sin revisarlos. */
+export async function request<T>(path: string, options: RequestOptions<T>): Promise<T> {
+  const { schema, signal, method = 'GET', body } = options
+  const response = await fetch(`${API_BASE}${path}`, {
     method,
     signal,
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    headers: {
+      Accept: 'application/json',
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
   if (!response.ok) {
-    throw new ApiError(response.status, `La API respondió ${response.status} en ${path}`)
+    // Mensaje genérico: no se exponen rutas ni detalles del proveedor en la UI.
+    throw new ApiError(response.status, 'No pudimos completar la solicitud.')
   }
-  return (await response.json()) as T
+  const parsed = schema.safeParse(await response.json())
+  if (!parsed.success) {
+    throw new ApiError(502, 'Recibimos datos inesperados.')
+  }
+  return parsed.data
+}
+
+const CDN_HOST = 'https://cdn.dummyjson.com'
+
+/** Las imágenes también pasan por una ruta propia (/cdn). */
+export function publicImage(url: string): string {
+  return url.startsWith(CDN_HOST) ? `/cdn${url.slice(CDN_HOST.length)}` : url
 }
