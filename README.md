@@ -157,6 +157,49 @@ Decisiones:
 
 ---
 
+## Pipeline de trabajo: diseño de UI y desarrollo
+
+### Diseño de UI (antes de escribir código)
+
+```text
+Referencias ─▶ Exploración de marca ─▶ Manual de identidad ─▶ Prototipo FigCraft ─▶ Aprobación ─▶ Recursos
+(tiendas        (2 variantes            (firma, color,          (10 pantallas,          (cada          (fotos de estudio,
+ «juicy»)        descartadas)            tipografía, Bruma)      3 iteraciones)          iteración)     Bruma 3D)
+```
+
+| Paso                    | Qué se hizo                                                                                                              | Herramientas                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| 1. Referencias          | Moodboard de tiendas con productos que flotan, tipografía grande y animación en cada acción.                             | Dribbble, Behance                                |
+| 2. Exploración de marca | Dos variantes (Mangolite y Lumalite) descartadas; se eligió **Nube Lite**, que conserva el «Lite» del reto.              | Codex (imagen), revisión de la autora            |
+| 3. Manual de identidad  | Firma «nube en fuga», paleta (azul noche, cobalto, amarillo suave, blanco cálido), tipografías y uso de Bruma.           | Diseño de la autora                              |
+| 4. Prototipo            | 10 pantallas interactivas (catálogo, carrito, detalle, checkout, confirmación, estados y móvil) generadas por script.    | FigCraft (suite ArtCraft)                        |
+| 5. Aprobación           | Cada iteración pasó por aprobación antes de maquetar (V1 → V2 → **V3 aprobada**); lo mismo con la propuesta de tarjetas. | —                                                |
+| 6. Recursos             | Fotos de estudio de 8 productos y la mascota Bruma en 3D (modelo, UV, texturas, rig y animaciones).                      | Codex `gpt-6.2-sol`, Hunyuan 3D, Blender, Modiff |
+| 7. Sistema en código    | La paleta y la tipografía pasan a tokens de Tailwind (`@theme`); el modo oscuro solo redefine esos tokens.               | Tailwind v4, Storybook                           |
+
+### Desarrollo
+
+```text
+Setup ─▶ Capa de datos ─▶ Historias HU-01…05 ─▶ Pruebas ─▶ Auditorías ─▶ Correcciones ─▶ Despliegue
+(Vite,   (cliente +       (catálogo, detalle,   (Vitest,    (agente Claude,  (commits        (Netlify,
+ TS,      Zod + proxy      carrito, checkout)    Testing     Codex astra:     pequeños por    FTP, Docker)
+ lint)    /api y /cdn)                           Library,    responsive,      tema)
+                                                 Playwright) código y
+                                                             seguridad)
+```
+
+| Paso             | Qué se hizo                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Setup         | Vite + React 19 + TypeScript estricto, ESLint, Prettier, Tailwind, `.env` con la ruta de la API.                                      |
+| 2. Capa de datos | `request()` con validación Zod, proxy propio `/api` y `/cdn`, TanStack Query (caché, cancelación, precarga).                          |
+| 3. Historias     | HU-01 a HU-05 en orden; el carrito con lógica pura y probada antes de su interfaz.                                                    |
+| 4. Pruebas       | Unitarias de la lógica (carrito, checkout, búsqueda, chat) y de un componente; E2E de la compra en escritorio y móvil.                |
+| 5. Auditorías    | Una auditoría independiente con un agente Claude y tres con Codex en solo lectura (inicial, final y responsive + código y seguridad). |
+| 6. Correcciones  | Cada hallazgo confirmado se corrigió y se subió en commits pequeños por tema; los que no aplicaron se verificaron y documentaron.     |
+| 7. Despliegue    | Netlify (demo) con proxy de lista cerrada y cabeceras; alternativas listas para FTP (`proxy.php`), Vercel y Docker.                   |
+
+Para cada cambio se repite el mismo ciclo corto: **escribir → `npm run check` → E2E → revisar en capturas a 360, 768 y 1280 px → commit**.
+
 ## 4. Limitaciones de la API y cómo se resolvieron
 
 | Limitación                                                                | Solución                                                                                                                                                                                                                                                                                                        |
