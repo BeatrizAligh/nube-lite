@@ -237,7 +237,7 @@ export function CheckoutPage() {
 
           <fieldset className="mt-10" aria-describedby={errors.pago ? 'pago-error' : undefined}>
             <legend className="font-display text-2xl font-black">¿Cómo quieres pagar?</legend>
-            <div className="mt-6 grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+            <div className="mt-6 grid gap-4 xl:grid-cols-3">
               {PAYMENT_METHODS.map((method) => {
                 const checked = payment === method.value
                 return (

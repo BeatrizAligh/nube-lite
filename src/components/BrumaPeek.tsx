@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion, type TargetAndTransition } from 'motion/react'
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { Bruma } from './Bruma'
 
@@ -25,7 +26,10 @@ export function BrumaPeek() {
   const reduce = useReducedMotion()
   const [side, setSide] = useState<Side | null>(null)
   // Solo en pantallas grandes: en móvil y tablet taparía acciones de compra.
-  const enabled = useMediaQuery('(min-width: 1280px)')
+  const wide = useMediaQuery('(min-width: 1280px)')
+  // Solo en catálogo y detalle: en carrito y checkout no debe tapar nada.
+  const { pathname } = useLocation()
+  const enabled = wide && pathname.startsWith('/productos')
 
   useEffect(() => {
     if (reduce || !enabled) return

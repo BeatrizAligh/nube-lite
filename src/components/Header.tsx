@@ -18,11 +18,11 @@ export function Header() {
           aria-label="Nube Lite, ir al catálogo"
         >
           <Isotype className="h-6 w-10 text-cobalto transition-transform duration-500 ease-[var(--ease-spring)] group-hover:translate-x-1.5" />
-          <span className="hidden font-display text-[22px] font-black tracking-tight min-[400px]:inline sm:text-[26px]">
+          <span className="hidden font-display text-[22px] font-black tracking-tight whitespace-nowrap min-[400px]:inline sm:text-[26px]">
             Nube Lite
           </span>
         </Link>
-        <nav aria-label="Principal" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Principal" className="hidden items-center gap-1 whitespace-nowrap lg:flex">
           <NavLink to="/productos" end className={navClass}>
             Catálogo
           </NavLink>
