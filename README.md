@@ -165,7 +165,6 @@ Decisiones:
 
 ## 5. Pendiente y mejoras con más tiempo
 
-- **Lighthouse** sobre la URL pública y ajustes de rendimiento del visor 3D en móvil.
 - **Lighthouse ≥ 90:** medir y ajustar. El visor 3D (`three.js`, unos 290 kB gzip) ya se carga diferido, pero se podría mostrar solo la ilustración en conexiones lentas (`navigator.connection`).
 - Comprimir el GLB con Draco o Meshopt (hoy ~1,1 MB) y generar texturas KTX2.
 - Revalidar stock y precio del carrito contra la API al entrar al checkout, y sincronizar el carrito entre pestañas (evento `storage`).
