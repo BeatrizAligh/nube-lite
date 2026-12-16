@@ -11,6 +11,7 @@ import { ErrorState } from '../features/catalog/CatalogStates'
 import { useCartStore } from '../features/cart/cartStore'
 import { useAddToCart } from '../features/cart/useAddToCart'
 import { studioPhoto } from '../lib/studio'
+import { ArPreview } from '../features/product/ArPreview'
 import { WishButton } from '../features/wishlist/WishButton'
 import { categoryLabel } from '../lib/categories'
 import { discountedPrice, formatDate, formatUsd } from '../lib/format'
@@ -108,6 +109,9 @@ function ProductDetail({ id }: { id: string | undefined }) {
   const gallery = photo ? [photo, ...apiImages] : apiImages
   const mainImage = gallery[selected] ?? product.thumbnail
   const isPhoto = mainImage === photo
+  // Carrusel circular: flechas, arrastre y teclado.
+  const go = (step: number) =>
+    setSelected((index) => (index + step + gallery.length) % gallery.length)
   const price = discountedPrice(product.price, product.discountPercentage)
   const discount = Math.round(product.discountPercentage)
   const reviews = product.reviews ?? []
@@ -153,8 +157,39 @@ function ProductDetail({ id }: { id: string | undefined }) {
                   animate={{ opacity: 1, scale: 1, rotate: -3, y: 0 }}
                   exit={{ opacity: 0, scale: 0.9, rotate: 6, y: -10 }}
                   transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+                  drag={gallery.length > 1 ? 'x' : false}
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.4}
+                  onDragEnd={(_, info) => {
+                    if (info.offset.x < -60) go(1)
+                    else if (info.offset.x > 60) go(-1)
+                  }}
+                  style={{ cursor: gallery.length > 1 ? 'grab' : undefined }}
                 />
               </AnimatePresence>
+              {gallery.length > 1 ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => go(-1)}
+                    aria-label="Imagen anterior"
+                    className="absolute top-1/2 left-0 z-10 grid size-12 -translate-y-1/2 place-items-center rounded-full bg-superficie text-2xl font-bold text-cobalto shadow-[0_10px_24px_rgba(16,26,56,0.15)] transition-transform hover:-translate-x-1"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => go(1)}
+                    aria-label="Imagen siguiente"
+                    className="absolute top-1/2 right-0 z-10 grid size-12 -translate-y-1/2 place-items-center rounded-full bg-superficie text-2xl font-bold text-cobalto shadow-[0_10px_24px_rgba(16,26,56,0.15)] transition-transform hover:translate-x-1"
+                  >
+                    ›
+                  </button>
+                  <p className="sr-only" aria-live="polite">
+                    Imagen {selected + 1} de {gallery.length}
+                  </p>
+                </>
+              ) : null}
               {discount >= 10 ? (
                 <span className="absolute right-[6%] bottom-[16%] rotate-6 rounded-full bg-noche px-4 py-2 text-sm font-bold text-white">
                   Ahorras {discount}%
@@ -163,7 +198,10 @@ function ProductDetail({ id }: { id: string | undefined }) {
             </motion.div>
           </div>
           {gallery.length > 1 ? (
-            <ul className="mt-8 flex flex-wrap justify-center gap-3" aria-label="Miniaturas">
+            <ul
+              className="mt-8 flex snap-x gap-3 overflow-x-auto px-1 pt-2 pb-3 [scrollbar-width:thin] sm:justify-center"
+              aria-label="Miniaturas"
+            >
               {gallery.map((src, index) => (
                 <li key={src}>
                   <button
@@ -171,7 +209,7 @@ function ProductDetail({ id }: { id: string | undefined }) {
                     onClick={() => setSelected(index)}
                     aria-label={`Ver imagen ${index + 1}`}
                     aria-pressed={index === selected}
-                    className={`relative size-20 rounded-[24px] bg-superficie transition-[transform,background-color,border-color,box-shadow,color] hover:-translate-y-1 sm:size-[92px] ${index === selected ? 'ring-3 ring-cobalto' : ''}`}
+                    className={`relative size-20 shrink-0 snap-start rounded-[24px] bg-superficie transition-[transform,background-color,border-color,box-shadow,color] hover:-translate-y-1 sm:size-[92px] ${index === selected ? 'ring-3 ring-cobalto' : ''}`}
                   >
                     <img
                       src={src}
@@ -299,6 +337,8 @@ function ProductDetail({ id }: { id: string | undefined }) {
           </p>
         </section>
       </div>
+
+      <ArPreview product={product} />
 
       <section id="resenas" aria-labelledby="resenas-titulo" className="mt-24 scroll-mt-28">
         <h2 id="resenas-titulo" className="text-3xl sm:text-[40px]">
