@@ -206,6 +206,27 @@ Se usaron asistentes de IA, declarados aquí como pide la prueba. Todo el códig
 | **Hunyuan 3D**                               | Modelado base de la mascota Bruma (hecho por la autora).                                                                                                                                                                                                                                                                                                                                                                                                        |
 | **Suite ArtCraft (FigCraft, PhotoCraft)**    | Prototipo interactivo y recorte de imágenes de producto.                                                                                                                                                                                                                                                                                                                                                                                                        |
 
+### Pipeline 3D de Bruma
+
+| Paso                | Herramienta                                    | Quién                                                                                                                                                                                            |
+| ------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Modelo base         | Hunyuan 3D                                     | La autora                                                                                                                                                                                        |
+| Apertura de UV      | Blender                                        | La autora                                                                                                                                                                                        |
+| Texturas            | Modiff                                         | La autora                                                                                                                                                                                        |
+| Rig y 4 animaciones | Blender por línea de comandos (scripts Python) | Claude Code: huesos, pesos por color de textura, animaciones (reposo, saludo, explora, celebra), chequeo automático de choques y exportación a GLB. La malla original no se modificó (checksum). |
+| Visor en la web     | `@google/model-viewer`                         | Carga diferida, con la ilustración de respaldo y sin 3D con movimiento reducido                                                                                                                  |
+
+### Modelos de IA usados
+
+| Modelo                          | Dónde       | Para qué                                                                          |
+| ------------------------------- | ----------- | --------------------------------------------------------------------------------- |
+| **Claude Opus 5.5** (Anthropic) | Claude Code | Asistente principal: arquitectura, código, pruebas, rig 3D, README y presentación |
+| **Claude** (subagente)          | Claude Code | Primera auditoría independiente contra el enunciado                               |
+| **gpt-6.2-sol**                 | Codex CLI   | Generación de imagen: tableros de referencia y las 8 fotos de estudio             |
+| **gpt-6.3-astra**               | Codex CLI   | Auditorías de código en modo solo lectura (segunda y auditoría final)             |
+| **Hunyuan 3D**                  | —           | Modelo base de Bruma                                                              |
+| **Modiff**                      | —           | Texturas de Bruma                                                                 |
+
 ---
 
 ## Créditos
