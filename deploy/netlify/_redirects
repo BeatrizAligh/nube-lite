@@ -1,3 +1,10 @@
-/api/*  https://dummyjson.com/:splat  200!
-/cdn/*  https://cdn.dummyjson.com/:splat  200!
-/*      /index.html  200
+/api/products                    https://dummyjson.com/products                      200!
+/api/products/search             https://dummyjson.com/products/search               200!
+/api/products/categories         https://dummyjson.com/products/categories           200!
+/api/products/category/:slug     https://dummyjson.com/products/category/:slug       200!
+/api/products/:id                https://dummyjson.com/products/:id                  200!
+/api/carts/add                   https://dummyjson.com/carts/add                     200!
+/api/*                           /index.html                                         404!
+/cdn/product-images/*            https://cdn.dummyjson.com/product-images/:splat     200!
+/cdn/*                           /index.html                                         404!
+/*                               /index.html                                         200

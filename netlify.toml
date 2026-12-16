@@ -6,22 +6,66 @@
 [build.environment]
   NODE_VERSION = "24"
 
+# Lista cerrada: solo las rutas que usa la tienda llegan al proveedor; el resto es 404.
+[[redirects]]
+  from = "/api/products"
+  to = "https://dummyjson.com/products"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/products/search"
+  to = "https://dummyjson.com/products/search"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/products/categories"
+  to = "https://dummyjson.com/products/categories"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/products/category/:slug"
+  to = "https://dummyjson.com/products/category/:slug"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/products/:id"
+  to = "https://dummyjson.com/products/:id"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/carts/add"
+  to = "https://dummyjson.com/carts/add"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/api/*"
-  to = "https://dummyjson.com/:splat"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/cdn/product-images/*"
+  to = "https://cdn.dummyjson.com/product-images/:splat"
   status = 200
   force = true
 
 [[redirects]]
   from = "/cdn/*"
-  to = "https://cdn.dummyjson.com/:splat"
-  status = 200
+  to = "/index.html"
+  status = 404
   force = true
 
 [[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
+  force = false
 
 [[headers]]
   for = "/*"

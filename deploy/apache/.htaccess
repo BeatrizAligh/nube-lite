@@ -20,9 +20,13 @@ DirectoryIndex index.html
   Header always set X-Frame-Options "DENY"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
   Header always unset X-Powered-By
-  <FilesMatch "\.(js|css|webp|png|jpg|svg|glb|woff2)$">
+  # Inmutable solo lo versionado (/assets con hash); el resto se revalida.
+  <If "%{REQUEST_URI} =~ m#^/assets/#">
     Header set Cache-Control "public, max-age=31536000, immutable"
-  </FilesMatch>
+  </If>
+  <Else>
+    Header set Cache-Control "no-cache"
+  </Else>
   <FilesMatch "^index\.html$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
