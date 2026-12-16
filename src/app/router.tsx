@@ -31,6 +31,10 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: '/favoritos',
+        lazy: async () => ({ Component: (await import('../pages/WishlistPage')).WishlistPage }),
+      },
+      {
         path: '*',
         lazy: async () => ({ Component: (await import('../pages/NotFoundPage')).NotFoundPage }),
       },
