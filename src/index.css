@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-noche: #101a38;
+  --color-cobalto: #2447ee;
+  --color-cobalto-hondo: #1a36c4;
+  --color-amarillo: #f5ef9d;
+  --color-amarillo-vivo: #f2e66b;
+  --color-blanco: #f7f7f2;
+  --color-gris: #4a5272;
+  --color-gris-claro: #6b7290;
+  --color-tinte: #eaeeff;
+  --color-tinte-2: #fffbdd;
+  --color-linea: #e4e7f1;
+  --color-error: #c62828;
+
+  --font-display: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'Segoe UI', 'Nunito Sans', system-ui, -apple-system, sans-serif;
+
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-bob: bob 6s ease-in-out infinite;
+  --animate-twinkle: twinkle 3.2s ease-in-out infinite;
+  --animate-drift: drift 14s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(var(--r, 0deg));
+    }
+    50% {
+      transform: translate3d(0, -14px, 0) rotate(calc(var(--r, 0deg) + 4deg));
+    }
+  }
+  @keyframes twinkle {
+    0%,
+    100% {
+      transform: scale(1) rotate(0deg);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(0.55) rotate(45deg);
+      opacity: 0.55;
+    }
+  }
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(24px, -10px, 0);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      transform: translateX(-120%) skewX(-12deg);
+    }
+    to {
+      transform: translateX(220%) skewX(-12deg);
+    }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-blanco);
+    color: var(--color-noche);
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 24px;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-cobalto);
+    outline-offset: 3px;
+    border-radius: 12px;
+  }
+  ::selection {
+    background: var(--color-amarillo);
+    color: var(--color-noche);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

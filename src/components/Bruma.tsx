@@ -1,0 +1,54 @@
+import { motion } from 'motion/react'
+import { lazy, Suspense, type CSSProperties } from 'react'
+
+export type BrumaPose = 'saludo' | 'explora' | 'celebra'
+
+const MODEL_URL: string | undefined = import.meta.env.VITE_BRUMA_MODEL_URL
+const BrumaModel = lazy(() => import('./BrumaModel'))
+
+interface BrumaProps {
+  pose?: BrumaPose
+  className?: string
+  style?: CSSProperties
+  /** Si es true, Bruma flota suavemente. */
+  float?: boolean
+  decorative?: boolean
+}
+
+/**
+ * Mascota Bruma. Usa el modelo 3D animado (GLB) si existe VITE_BRUMA_MODEL_URL;
+ * mientras tanto muestra la ilustración del manual de marca.
+ */
+export function Bruma({
+  pose = 'saludo',
+  className = '',
+  style,
+  float = true,
+  decorative = true,
+}: BrumaProps) {
+  const fallback = (
+    <img
+      src="/bruma/bruma.webp"
+      alt={decorative ? '' : 'Bruma, la mascota de Nube Lite'}
+      className="size-full object-contain drop-shadow-[0_24px_30px_rgba(16,26,56,0.18)]"
+      draggable={false}
+    />
+  )
+  return (
+    <motion.div
+      className={`select-none ${float ? 'animate-bob' : ''} ${className}`}
+      style={style}
+      aria-hidden={decorative ? true : undefined}
+      whileHover={{ scale: 1.06, rotate: -4 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 14 }}
+    >
+      {MODEL_URL ? (
+        <Suspense fallback={fallback}>
+          <BrumaModel src={MODEL_URL} pose={pose} />
+        </Suspense>
+      ) : (
+        fallback
+      )}
+    </motion.div>
+  )
+}
