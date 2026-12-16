@@ -1,0 +1,67 @@
+import { Outlet, ScrollRestoration } from 'react-router-dom'
+import { Toaster } from 'sonner'
+import { Bruma } from '../components/Bruma'
+import { FlyLayer } from '../components/FlyLayer'
+import { Header } from '../components/Header'
+import { Isotype } from '../components/Isotype'
+import { CartDrawer } from '../features/cart/CartDrawer'
+
+function Footer() {
+  return (
+    <footer className="relative mt-10 overflow-hidden bg-noche text-blanco">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:px-6 md:grid-cols-[1fr_auto]">
+        <div>
+          <div className="flex items-center gap-3">
+            <Isotype className="h-8 w-14 text-amarillo" />
+            <span className="font-display text-3xl font-black">Nube Lite</span>
+          </div>
+          <p className="mt-6 font-display text-3xl font-black sm:text-[44px] sm:leading-[1.1]">
+            Comprar se siente más ligero.
+          </p>
+          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-[#c9cee4]">
+            <li>🔒 Sin datos de tarjeta ni contraseñas</li>
+            <li>☁️ Tu carrito se guarda solo en tu navegador</li>
+            <li>✓ Datos de la API validados antes de mostrarse</li>
+          </ul>
+          <p className="mt-6 text-sm text-[#9aa1bd]">
+            Tienda ficticia para una prueba técnica. Productos y precios de DummyJSON.
+          </p>
+        </div>
+        <Bruma pose="saludo" className="mx-auto w-40 md:w-52" />
+      </div>
+    </footer>
+  )
+}
+
+export function Layout() {
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <a
+        href="#contenido"
+        className="fixed top-3 left-3 z-[90] -translate-y-24 rounded-full bg-noche px-5 py-3 font-semibold text-white transition-transform focus:translate-y-0"
+      >
+        Saltar al contenido
+      </a>
+      <Header />
+      <main id="contenido" className="flex-1" tabIndex={-1}>
+        <Outlet />
+      </main>
+      <Footer />
+      <CartDrawer />
+      <FlyLayer />
+      <Toaster
+        position="top-center"
+        offset={96}
+        toastOptions={{
+          classNames: {
+            toast:
+              '!rounded-full !bg-noche !text-white !border-0 !shadow-[0_16px_36px_rgba(16,26,56,0.3)] !px-5 !font-sans',
+            description: '!text-[#c9cee4]',
+            actionButton: '!rounded-full !bg-amarillo !text-noche !font-bold !px-4 !h-9',
+          },
+        }}
+      />
+      <ScrollRestoration />
+    </div>
+  )
+}
