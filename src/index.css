@@ -107,3 +107,11 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+model-viewer {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  background: transparent;
+}
