@@ -62,7 +62,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
   const price = discountedPrice(product.price, product.discountPercentage)
   const discount = Math.round(product.discountPercentage)
   const out = product.stock < 1
-  const photo = studioPhoto(product.id)
+  const photo = studioPhoto(product.id, 'small')
   // Carrusel de la miniatura: foto de estudio (si hay), miniatura y hasta 2 fotos más de la API.
   const gallery = [...(photo ? [photo] : []), product.thumbnail, ...product.images.slice(1, 3)]
   const [slide, setSlide] = useState(0)

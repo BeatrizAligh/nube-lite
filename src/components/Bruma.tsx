@@ -33,7 +33,10 @@ export function Bruma({
   const reduce = useReducedMotion()
   const fallback = (
     <img
-      src="/bruma/bruma.webp"
+      src="/bruma/bruma-320.webp"
+      srcSet="/bruma/bruma-320.webp 320w, /bruma/bruma.webp 640w"
+      sizes="(min-width: 1024px) 240px, 160px"
+      decoding="async"
       alt={decorative ? '' : 'Bruma, la mascota de Nube Lite'}
       className="size-full object-contain drop-shadow-[0_24px_30px_rgba(16,26,56,0.18)]"
       draggable={false}

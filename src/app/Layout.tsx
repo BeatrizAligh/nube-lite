@@ -62,7 +62,7 @@ export function Layout() {
         Saltar al contenido
       </a>
       <Header />
-      <main id="contenido" className="flex-1" tabIndex={-1}>
+      <main id="contenido" className="min-h-dvh flex-1" tabIndex={-1}>
         <Outlet />
       </main>
       <Footer />

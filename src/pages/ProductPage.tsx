@@ -105,6 +105,7 @@ function ProductDetail({ id }: { id: string | undefined }) {
 
   // La foto de estudio, si existe, encabeza la galería.
   const photo = studioPhoto(product.id)
+  const photoSmall = studioPhoto(product.id, 'small')
   const apiImages = product.images.length > 0 ? product.images : [product.thumbnail]
   const gallery = photo ? [photo, ...apiImages] : apiImages
   const mainImage = gallery[selected] ?? product.thumbnail
@@ -212,7 +213,14 @@ function ProductDetail({ id }: { id: string | undefined }) {
                     className={`relative size-20 shrink-0 snap-start rounded-[24px] bg-superficie transition-[transform,background-color,border-color,box-shadow,color] hover:-translate-y-1 sm:size-[92px] ${index === selected ? 'ring-3 ring-cobalto' : ''}`}
                   >
                     <img
-                      src={src}
+                      src={
+                        src === photo
+                          ? (photoSmall ?? src)
+                          : src === product.images[0]
+                            ? product.thumbnail
+                            : src
+                      }
+                      decoding="async"
                       alt=""
                       loading="lazy"
                       className={

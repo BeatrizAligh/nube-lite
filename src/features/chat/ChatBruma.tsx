@@ -89,7 +89,7 @@ export function ChatBruma() {
           >
             <header className="flex items-center gap-3 bg-cobalto px-5 py-4 text-white">
               <img
-                src="/bruma/bruma.webp"
+                src="/bruma/bruma-128.webp"
                 alt=""
                 width={40}
                 height={40}
@@ -201,7 +201,7 @@ export function ChatBruma() {
         whileTap={{ scale: 0.92 }}
       >
         <img
-          src="/bruma/bruma.webp"
+          src="/bruma/bruma-128.webp"
           alt=""
           width={52}
           height={52}

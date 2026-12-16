@@ -175,6 +175,8 @@ export function CategoryBubbles({ value, onChange }: CategoryBubblesProps) {
                   <img
                     src={image}
                     alt=""
+                    loading="lazy"
+                    decoding="async"
                     draggable={false}
                     className="absolute -top-[6%] left-[2%] w-[96%] object-contain drop-shadow-[0_10px_10px_rgba(16,26,56,0.15)] transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-translate-y-2 group-hover:scale-110"
                     style={{ rotate: `${ROT[index % ROT.length] ?? 0}deg` }}
