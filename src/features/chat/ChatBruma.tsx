@@ -93,6 +93,7 @@ export function ChatBruma() {
               </button>
             </header>
             <ol
+              data-lenis-prevent
               ref={listRef}
               className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
               aria-live="polite"

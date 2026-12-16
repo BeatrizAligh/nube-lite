@@ -21,6 +21,7 @@ function Panel({ onClose }: { onClose: () => void }) {
   return (
     <motion.dialog
       ref={ref}
+      data-lenis-prevent
       aria-labelledby="carrito-titulo"
       onCancel={(event) => {
         event.preventDefault()

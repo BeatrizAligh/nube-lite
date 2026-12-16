@@ -53,6 +53,7 @@ export function CategoryBubbles({ value, onChange }: CategoryBubblesProps) {
       ) : null}
       <div
         ref={railRef}
+        data-lenis-prevent
         role="group"
         aria-label="Filtrar por categoría"
         className="-mx-4 -mt-4 -mb-8 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pt-12 pb-14 [scrollbar-width:none] sm:-mx-6 sm:gap-7 sm:scroll-px-6 sm:px-6"

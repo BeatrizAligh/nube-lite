@@ -6,6 +6,7 @@ import { ParallaxSky } from '../components/ParallaxSky'
 import { ChatBruma } from '../features/chat/ChatBruma'
 import { CloudDivider } from '../components/CloudDivider'
 import { Reveal } from '../components/Reveal'
+import { useSmoothScroll } from './useSmoothScroll'
 import { useSplash } from './useSplash'
 import { FlyLayer } from '../components/FlyLayer'
 import { Header } from '../components/Header'
@@ -46,6 +47,7 @@ function Footer() {
 
 export function Layout() {
   useSplash()
+  useSmoothScroll()
   return (
     <div className="flex min-h-dvh flex-col">
       <ParallaxSky />
