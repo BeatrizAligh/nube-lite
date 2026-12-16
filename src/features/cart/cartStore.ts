@@ -23,8 +23,12 @@ export const useCartStore = create<CartState>()(
       pulse: 0,
       isOpen: false,
       add: (product, quantity = 1) =>
-        set((state) => ({ items: addItem(state.items, product, quantity), pulse: state.pulse + 1 })),
-      setQuantity: (id, quantity) => set((state) => ({ items: setQuantity(state.items, id, quantity) })),
+        set((state) => ({
+          items: addItem(state.items, product, quantity),
+          pulse: state.pulse + 1,
+        })),
+      setQuantity: (id, quantity) =>
+        set((state) => ({ items: setQuantity(state.items, id, quantity) })),
       remove: (id) => set((state) => ({ items: removeItem(state.items, id) })),
       clear: () => set({ items: [] }),
       open: () => set({ isOpen: true }),

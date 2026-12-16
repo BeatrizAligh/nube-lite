@@ -56,7 +56,11 @@ export function addItem(items: CartItem[], product: Product, quantity = 1): Cart
   if (!existing) return [...items, toCartItem(product, quantity)]
   return items.map((item) =>
     item.id === product.id
-      ? { ...item, stock: product.stock, quantity: clampQuantity(item.quantity + quantity, product.stock) }
+      ? {
+          ...item,
+          stock: product.stock,
+          quantity: clampQuantity(item.quantity + quantity, product.stock),
+        }
       : item,
   )
 }
