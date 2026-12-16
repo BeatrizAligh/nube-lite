@@ -14,7 +14,7 @@
     />
     <script src="/tema.js"></script>
     <style>
-      /* Pantalla de carga: se ve mientras llega el JavaScript; React la retira al montar. */
+      /* Pantalla de carga con Bruma: mínimo 5 s (la retira src/main.tsx). */
       #carga {
         position: fixed;
         inset: 0;
@@ -23,74 +23,128 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 18px;
+        gap: 14px;
         background: #f7f7f2;
-        color: #2447ee;
         transition:
-          opacity 0.5s ease,
-          visibility 0.5s;
+          opacity 0.6s ease,
+          visibility 0.6s;
       }
       .dark #carga {
         background: #0a1028;
-        color: #4d6bff;
       }
       #carga.fuera {
         opacity: 0;
         visibility: hidden;
       }
-      #carga svg {
-        width: 112px;
-        height: 68px;
-        animation: carga-nube 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      #carga .escena {
+        position: relative;
+        width: 220px;
+        height: 230px;
+      }
+      #carga .halo {
+        position: absolute;
+        left: 50%;
+        top: 46%;
+        width: 200px;
+        height: 200px;
+        margin: -100px 0 0 -100px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #dce3ff 0%, rgba(220, 227, 255, 0) 70%);
+      }
+      .dark #carga .halo {
+        background: radial-gradient(circle, #2a3a85 0%, rgba(42, 58, 133, 0) 70%);
+      }
+      #carga .bruma {
+        position: absolute;
+        left: 10px;
+        top: 0;
+        width: 200px;
+        height: 200px;
+        object-fit: contain;
+        animation: carga-flota 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      }
+      #carga .sombra {
+        position: absolute;
+        left: 60px;
+        bottom: 4px;
+        width: 100px;
+        height: 14px;
+        border-radius: 50%;
+        background: rgba(16, 26, 56, 0.18);
+        filter: blur(4px);
+        animation: carga-sombra 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
       }
       #carga p {
         margin: 0;
         font:
-          900 28px/1 Nunito,
+          900 30px/1 Nunito,
           'Segoe UI',
           system-ui,
           sans-serif;
         color: #101a38;
         letter-spacing: -0.01em;
       }
+      #carga small {
+        font:
+          600 15px/1.4 'Segoe UI',
+          system-ui,
+          sans-serif;
+        color: #4a5272;
+      }
       .dark #carga p {
         color: #eef0fa;
       }
+      .dark #carga small {
+        color: #b4bbd9;
+      }
       #carga .barra {
-        width: 160px;
-        height: 6px;
+        width: 200px;
+        height: 8px;
+        margin-top: 6px;
         border-radius: 99px;
         background: rgba(36, 71, 238, 0.15);
         overflow: hidden;
       }
       #carga .barra span {
         display: block;
-        width: 40%;
+        width: 100%;
         height: 100%;
         border-radius: 99px;
         background: #2447ee;
-        animation: carga-barra 1.2s ease-in-out infinite;
+        transform-origin: left;
+        animation: carga-barra 5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
       }
-      @keyframes carga-nube {
+      @keyframes carga-flota {
         0%,
         100% {
-          transform: translate(-8px, 0);
+          transform: translateY(0) rotate(-2deg);
         }
         50% {
-          transform: translate(8px, -8px);
+          transform: translateY(-14px) rotate(2deg);
+        }
+      }
+      @keyframes carga-sombra {
+        0%,
+        100% {
+          transform: scaleX(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scaleX(0.75);
+          opacity: 0.6;
         }
       }
       @keyframes carga-barra {
-        0% {
-          transform: translateX(-110%);
+        from {
+          transform: scaleX(0);
         }
-        100% {
-          transform: translateX(260%);
+        to {
+          transform: scaleX(1);
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        #carga svg,
-        #carga .barra span {
+        #carga .bruma,
+        #carga .sombra {
           animation: none;
         }
       }
@@ -99,15 +153,13 @@
   </head>
   <body>
     <div id="carga" role="status" aria-label="Cargando Nube Lite">
-      <svg viewBox="0 0 72 44" fill="currentColor" aria-hidden="true">
-        <circle cx="50" cy="20" r="20" />
-        <circle cx="30" cy="26" r="14" />
-        <rect x="18" y="22" width="52" height="18" rx="9" />
-        <rect x="4" y="16" width="22" height="5" rx="2.5" />
-        <rect x="0" y="25" width="30" height="5" rx="2.5" />
-        <rect x="8" y="33" width="24" height="5" rx="2.5" />
-      </svg>
+      <div class="escena">
+        <span class="halo"></span>
+        <span class="sombra"></span>
+        <img class="bruma" src="/bruma/bruma.webp" alt="" width="200" height="200" />
+      </div>
       <p>Nube Lite</p>
+      <small>Bruma está preparando tu nube…</small>
       <div class="barra"><span></span></div>
     </div>
     <div id="root"></div>
