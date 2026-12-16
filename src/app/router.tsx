@@ -1,11 +1,13 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { CatalogPage } from '../pages/CatalogPage'
 import { Layout } from './Layout'
+import { RouteError } from './RouteError'
 
 // El catálogo carga de inmediato; el resto de páginas se divide en chunks bajo demanda.
 export const router = createBrowserRouter([
   {
     element: <Layout />,
+    errorElement: <RouteError />,
     children: [
       { path: '/', element: <Navigate to="/productos" replace /> },
       { path: '/productos', element: <CatalogPage /> },

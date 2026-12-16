@@ -104,15 +104,14 @@ export function CatalogPage() {
   const { query, update } = useCatalogParams()
   const { data, isPending, isError, isPlaceholderData, refetch } = useQuery(catalogQuery(query))
   const resultsRef = useRef<HTMLElement>(null)
-  const firstRender = useRef(true)
+  const lastPage = useRef(query.page)
 
   const onSearch = useCallback((q: string) => update({ q }, { replace: true }), [update])
 
+  // Solo al cambiar de página (no al montar, ni con el doble efecto de StrictMode).
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false
-      return
-    }
+    if (lastPage.current === query.page) return
+    lastPage.current = query.page
     resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [query.page])
 
