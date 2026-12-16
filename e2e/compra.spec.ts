@@ -76,3 +76,16 @@ test('el panel del carrito devuelve el foco al botón al cerrarse con Escape', a
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(cart).toBeFocused()
 })
+
+test('escribir y elegir una categoría enseguida aplica ambas cosas', async ({ page }) => {
+  await page.goto('/productos')
+  await page.getByLabel('Buscar productos').fill('lamp')
+  await page
+    .getByRole('group', { name: 'Filtrar por categoría' })
+    .getByRole('button', { name: 'Decoración' })
+    .click()
+  await expect(page).toHaveURL(/q=lamp/)
+  await expect(page).toHaveURL(/categoria=home-decoration/)
+  await page.waitForTimeout(600)
+  await expect(page).toHaveURL(/categoria=home-decoration/)
+})

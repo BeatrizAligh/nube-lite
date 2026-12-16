@@ -1,3 +1,4 @@
+import type React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useLocation } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
@@ -12,7 +13,7 @@ import { CategoryBubbles } from '../features/catalog/CategoryBubbles'
 import { FeaturedCard } from '../features/catalog/FeaturedCard'
 import { Pagination } from '../features/catalog/Pagination'
 import { ProductCard } from '../features/catalog/ProductCard'
-import { SearchBox } from '../features/catalog/SearchBox'
+import { SearchBox, type SearchControl } from '../features/catalog/SearchBox'
 import { SortPills } from '../features/catalog/SortPills'
 import { useCatalogParams } from '../features/catalog/useCatalogParams'
 import { HERO_IMAGES, categoryLabel } from '../lib/categories'
@@ -54,10 +55,18 @@ const FLOATING_PRODUCTS = [
   { src: HERO_IMAGES.lamp, className: 'top-[30%] left-[2%] w-16 sm:w-24', r: -14, delay: -3 },
 ]
 
-function Hero({ q, onSearch }: { q: string; onSearch: (value: string) => void }) {
+function Hero({
+  q,
+  onSearch,
+  control,
+}: {
+  q: string
+  onSearch: (value: string) => void
+  control: React.Ref<SearchControl>
+}) {
   const desktop = useMediaQuery('(min-width: 1024px)')
   return (
-    <div className="relative -mt-24 overflow-hidden pt-24 sm:-mt-28 sm:pt-28">
+    <div className="relative -mt-24 overflow-hidden rounded-b-[40px] pt-24 sm:-mt-28 sm:rounded-b-[72px] sm:pt-28">
       <SkyScene />
       <section className="relative mx-auto grid max-w-6xl gap-10 px-4 pt-14 pb-28 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pt-20 lg:pb-36">
         <div className="relative z-10">
@@ -82,7 +91,7 @@ function Hero({ q, onSearch }: { q: string; onSearch: (value: string) => void })
             cada paso.
           </motion.p>
           <div className="mt-9">
-            <SearchBox value={q} onSearch={onSearch} />
+            <SearchBox value={q} onSearch={onSearch} control={control} />
           </div>
         </div>
         <div className="relative hidden min-h-[460px] lg:block" aria-hidden="true">
@@ -134,6 +143,7 @@ export function CatalogPage() {
   const lastPage = useRef(query.page)
   // Solo la paginación desplaza a la grilla; un filtro que vuelve a la página 1 no.
   const fromPagination = useRef(false)
+  const searchControl = useRef<SearchControl>(null)
   const location = useLocation()
 
   // Enlaces como «Mejor calificados» piden bajar directo a los productos.
@@ -173,7 +183,7 @@ export function CatalogPage() {
 
   return (
     <>
-      <Hero q={query.q} onSearch={onSearch} />
+      <Hero q={query.q} onSearch={onSearch} control={searchControl} />
 
       <section aria-labelledby="categorias-titulo" className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
         <Reveal>
@@ -183,7 +193,16 @@ export function CatalogPage() {
           <CategoryBubbles
             value={query.category}
             // «Todo» es explorar desde cero: también limpia la búsqueda.
-            onChange={(category) => update(category ? { category } : { category: '', q: '' })}
+            onChange={(category) => {
+              if (!category) {
+                searchControl.current?.cancel()
+                update({ category: '', q: '' })
+                return
+              }
+              // Lo que se estaba escribiendo se aplica junto con la categoría, en un solo cambio.
+              const pending = searchControl.current?.takePending() ?? null
+              update(pending === null ? { category } : { category, q: pending })
+            }}
           />
         </Reveal>
       </section>

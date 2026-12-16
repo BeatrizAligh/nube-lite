@@ -1,16 +1,24 @@
 import { motion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
+
+export interface SearchControl {
+  /** Toma la búsqueda pendiente (si la hay) para aplicarla junto con otro filtro. */
+  takePending: () => string | null
+  /** Descarta la búsqueda pendiente. */
+  cancel: () => void
+}
 
 interface SearchBoxProps {
   value: string
   onSearch: (value: string) => void
+  control?: Ref<SearchControl>
 }
 
 const DEBOUNCE_MS = 350
 const SUGGESTIONS = ['Mochila', 'Lámpara', 'Perfume', 'Reloj', 'Gafas']
 
 /** Búsqueda con debounce de 350 ms. Sincroniza con la URL en ambos sentidos. */
-export function SearchBox({ value, onSearch }: SearchBoxProps) {
+export function SearchBox({ value, onSearch, control }: SearchBoxProps) {
   const [text, setText] = useState(value)
   const lastSent = useRef(value)
   const timer = useRef<number | undefined>(undefined)
@@ -35,10 +43,31 @@ export function SearchBox({ value, onSearch }: SearchBoxProps) {
     onSearch(trimmed)
   }
 
+  // Un filtro elegido mientras se escribe no compite con la búsqueda pendiente:
+  // la categoría la aplica primero (flush) y «Todo» la descarta (cancel).
+  useImperativeHandle(control, () => ({
+    takePending: () => {
+      if (timer.current === undefined) return null
+      window.clearTimeout(timer.current)
+      timer.current = undefined
+      const trimmed = text.trim()
+      if (trimmed === lastSent.current) return null
+      lastSent.current = trimmed
+      return trimmed
+    },
+    cancel: () => {
+      window.clearTimeout(timer.current)
+      timer.current = undefined
+    },
+  }))
+
   const type = (next: string) => {
     setText(next)
     window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => send(next), DEBOUNCE_MS)
+    timer.current = window.setTimeout(() => {
+      timer.current = undefined
+      send(next)
+    }, DEBOUNCE_MS)
   }
 
   return (
