@@ -18,15 +18,16 @@ cp .env.example .env      # variables de entorno (no contienen secretos)
 npm run dev               # http://localhost:5173
 ```
 
-| Comando           | Qué hace                                                                                                           |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `npm run dev`     | Servidor de desarrollo con proxy `/api` y `/cdn`                                                                   |
-| `npm test`        | Pruebas unitarias (Vitest, 13): lógica del carrito, carrito guardado corrupto y validación del checkout            |
-| `npm run e2e`     | Pruebas E2E (Playwright, usa el Chrome instalado): compra completa, 404, redirecciones y responsive a 360/768/1280 |
-| `npm run lint`    | ESLint (typescript-eslint en modo `strict`, reglas de hooks)                                                       |
-| `npm run format`  | Prettier                                                                                                           |
-| `npm run build`   | `tsc -b` + build de producción, sin warnings                                                                       |
-| `npm run preview` | Sirve el build con el mismo proxy y cabeceras de seguridad                                                         |
+| Comando             | Qué hace                                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`       | Servidor de desarrollo con proxy `/api` y `/cdn`                                                                   |
+| `npm test`          | Pruebas unitarias (Vitest, 16): lógica del carrito, datos guardados corruptos, favoritos y validación del checkout |
+| `npm run e2e`       | Pruebas E2E (Playwright, usa el Chrome instalado): compra completa, 404, redirecciones y responsive a 360/768/1280 |
+| `npm run lint`      | ESLint (typescript-eslint en modo `strict`, reglas de hooks)                                                       |
+| `npm run format`    | Prettier                                                                                                           |
+| `npm run build`     | `tsc -b` + build de producción, sin warnings                                                                       |
+| `npm run preview`   | Sirve el build con el mismo proxy, cabeceras de seguridad y la CSP de producción                                   |
+| `npm run storybook` | Catálogo de componentes en http://localhost:6006, con selector de tema claro/oscuro                                |
 
 ### Variables de entorno (`.env.example`)
 
@@ -40,6 +41,25 @@ npm run dev               # http://localhost:5173
 Las variables sin prefijo `VITE_` nunca llegan al bundle del navegador.
 
 ---
+
+### Con Docker
+
+```bash
+docker compose up --build   # http://localhost:8080
+```
+
+Imagen en dos etapas: Node compila y **nginx** sirve el build. nginx también hace de «backend» falso: reenvía `/api` y `/cdn` al proveedor (los destinos son variables del servidor, nunca llegan al navegador), quita cookies y aplica las mismas cabeceras y CSP que producción.
+
+### Bonus implementados
+
+| Bonus           | Dónde                                                                                                                  |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Pruebas E2E     | `e2e/compra.spec.ts`: compra completa, 404, redirección, foco del panel y responsive, en escritorio y móvil            |
+| Prefetch        | Al pasar el mouse o enfocar una tarjeta se precarga el detalle                                                         |
+| Lista de deseos | Corazón en tarjeta y detalle, página `/favoritos`, persistida y validada al leerla                                     |
+| Modo oscuro     | Tokens de marca redefinidos bajo `.dark`; respeta `prefers-color-scheme`, recuerda la elección y no parpadea al cargar |
+| Storybook       | Tarjeta, estados del catálogo, paginación, selector de cantidad, favoritos y Bruma, en tema claro y oscuro             |
+| Docker          | `Dockerfile` + `docker-compose.yml` con nginx como proxy                                                               |
 
 ## 2. Stack y por qué
 
@@ -114,14 +134,15 @@ Decisiones:
 
 ## 4. Limitaciones de la API y cómo se resolvieron
 
-| Limitación                                                       | Solución                                                                                                                                                                                                                           |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/products/search` no se combina con `/products/category/{slug}` | Con categoría elegida se trae la categoría completa (`limit=0`, máximo unos 30 productos) y la búsqueda, el orden y la paginación se aplican en el cliente. Sin categoría se usa el servidor (`search`, `sortBy`, `limit`/`skip`). |
-| El orden por relevancia no existe                                | «Relevancia» es el orden natural de la API.                                                                                                                                                                                        |
-| `POST /carts/add` no persiste nada                               | Se usa como pedido simulado: el `id` que devuelve es el número de pedido.                                                                                                                                                          |
-| `/products/{id}` inexistente responde 404                        | Se distingue el 404 (página «se fue volando» con enlace al catálogo) de otros errores (estado con «Reintentar»). Los 404 no se reintentan.                                                                                         |
-| Nombres de categoría en inglés                                   | Mapa a español en `lib/categories.ts`, con el nombre de la API como respaldo.                                                                                                                                                      |
-| La API no trae `description` con `select` si no se pide          | Se pide explícitamente para que la búsqueda en cliente funcione igual.                                                                                                                                                             |
+| Limitación                                                                | Solución                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/products/search` no se combina con `/products/category/{slug}`          | Con categoría elegida se trae la categoría completa (`limit=0`, máximo unos 30 productos) y la búsqueda, el orden y la paginación se aplican en el cliente. Sin categoría se usa el servidor (`search`, `sortBy`, `limit`/`skip`). |
+| El orden por relevancia no existe                                         | «Relevancia» es el orden natural de la API.                                                                                                                                                                                        |
+| `POST /carts/add` no persiste nada                                        | Se usa como pedido simulado: el `id` que devuelve es el número de pedido.                                                                                                                                                          |
+| `/products/{id}` inexistente responde 404                                 | Se distingue el 404 (página «se fue volando» con enlace al catálogo) de otros errores (estado con «Reintentar»). Los 404 no se reintentan.                                                                                         |
+| `sortBy=price` ordena por precio de lista, no por el precio con descuento | La tarjeta muestra el precio de lista tachado debajo del final, así el orden se puede leer. Ordenar por precio final exigiría traer todo el catálogo.                                                                              |
+| Nombres de categoría en inglés                                            | Mapa a español en `lib/categories.ts`, con el nombre de la API como respaldo.                                                                                                                                                      |
+| La API no trae `description` con `select` si no se pide                   | Se pide explícitamente para que la búsqueda en cliente funcione igual.                                                                                                                                                             |
 
 ---
 
@@ -131,8 +152,8 @@ Decisiones:
 - **Lighthouse ≥ 90:** medir y ajustar. El visor 3D (`three.js`, unos 290 kB gzip) ya se carga diferido, pero se podría mostrar solo la ilustración en conexiones lentas (`navigator.connection`).
 - Comprimir el GLB con Draco o Meshopt (hoy ~1,1 MB) y generar texturas KTX2.
 - Revalidar stock y precio del carrito contra la API al entrar al checkout, y sincronizar el carrito entre pestañas (evento `storage`).
-- Lista de deseos y modo oscuro (bonus no implementados).
-- Storybook para las piezas de marca.
+- Con categoría sin búsqueda, paginar en el servidor (`limit`/`skip` en `/products/category`) en vez de traer la categoría completa.
+- Probar la imagen Docker en CI: en la máquina de desarrollo no había Docker instalado, así que se escribió pero no se ejecutó aquí.
 - Un BFF real (función serverless) que añada rate limiting y firme los pedidos, en lugar del proxy de reescritura.
 
 ---
@@ -152,6 +173,8 @@ Decisiones:
 | Seguridad (proxy, Zod, cabeceras)                                                                   | 10 min               |
 | Pruebas unitarias y E2E                                                                             | 15 min               |
 | README y entrega                                                                                    | 10 min               |
+| Auditorías (agente Claude y Codex) y sus correcciones                                               | 20 min               |
+| Bonus: Docker, favoritos, modo oscuro, Storybook y rediseño de miniaturas                           | 35 min               |
 
 ---
 
@@ -159,13 +182,13 @@ Decisiones:
 
 Se usaron asistentes de IA, declarados aquí como pide la prueba. Todo el código fue revisado y se puede explicar y modificar en la revisión.
 
-| Herramienta                                  | Uso                                                                                                                                                                                                                                  |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Claude Code (Claude Opus 5.5, Anthropic)** | Asistente principal. Análisis del enunciado, propuesta de arquitectura, implementación de la app, pruebas, generación del diseño en FigCraft por script, rig y animaciones de Bruma con Blender CLI, este README y la presentación.  |
-| **Agente auditor (Claude, subagente)**       | Auditoría independiente contra el enunciado, más checklists de diseño web y animación. Encontró 3 bloqueantes (alcance de Vitest, foco invisible en tarjetas y carrito guardado corrupto) y 10 puntos importantes: todos corregidos. |
-| **Codex CLI con modelo de imagen**           | Solo en la exploración inicial de diseño (tableros de referencia). No se usó para el código.                                                                                                                                         |
-| **Hunyuan 3D**                               | Modelado base de la mascota Bruma (hecho por la autora).                                                                                                                                                                             |
-| **Suite ArtCraft (FigCraft, PhotoCraft)**    | Prototipo interactivo y recorte de imágenes de producto.                                                                                                                                                                             |
+| Herramienta                                  | Uso                                                                                                                                                                                                                                                                                                                 |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Claude Code (Claude Opus 5.5, Anthropic)** | Asistente principal. Análisis del enunciado, propuesta de arquitectura, implementación de la app, pruebas, generación del diseño en FigCraft por script, rig y animaciones de Bruma con Blender CLI, este README y la presentación.                                                                                 |
+| **Agente auditor (Claude, subagente)**       | Auditoría independiente contra el enunciado, más checklists de diseño web y animación. Encontró 3 bloqueantes (alcance de Vitest, foco invisible en tarjetas y carrito guardado corrupto) y 10 puntos importantes: todos corregidos.                                                                                |
+| **Codex CLI**                                | Exploración inicial de diseño (tableros de referencia) y una **auditoría de código en modo solo lectura** (sin permiso de escritura). De 15 hallazgos se confirmaron y corrigieron 12 (carrera en la búsqueda, pedido por instantánea, timeout del POST, build sin `.env`, entre otros); los demás se documentaron. |
+| **Hunyuan 3D**                               | Modelado base de la mascota Bruma (hecho por la autora).                                                                                                                                                                                                                                                            |
+| **Suite ArtCraft (FigCraft, PhotoCraft)**    | Prototipo interactivo y recorte de imágenes de producto.                                                                                                                                                                                                                                                            |
 
 ---
 
