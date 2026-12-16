@@ -101,7 +101,8 @@ export function CheckoutPage() {
   })
 
   // HU-05: sin productos no hay checkout (salvo mientras se envía o justo después de confirmar).
-  if (items.length === 0 && order.isIdle) return <Navigate to="/productos" replace />
+  if (items.length === 0 && !order.isPending && !order.isSuccess)
+    return <Navigate to="/productos" replace />
 
   const onSubmit = (data: CheckoutData) => {
     if (order.isPending) return

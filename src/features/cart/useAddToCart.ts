@@ -16,6 +16,11 @@ export function useAddToCart() {
       return false
     }
     const added = Math.min(quantity, product.stock - (current?.quantity ?? 0))
+    // Agotado o sin unidades disponibles: no hay animación ni aviso de éxito.
+    if (added <= 0) {
+      toast.error('No quedan unidades disponibles de este producto.')
+      return false
+    }
     launch(product.thumbnail, imageElement)
     add(product, added)
     toast.success('Agregado al carrito', {

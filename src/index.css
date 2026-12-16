@@ -139,4 +139,16 @@ model-viewer {
   --color-linea: #2a3566;
   --color-hueso: #1a2452;
   --color-hueso-2: #222d5c;
+  --color-error: #ff8a80;
+}
+
+@keyframes nubes {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*='animate-[nubes'] {
+    animation: none !important;
+  }
 }
