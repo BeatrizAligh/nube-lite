@@ -12,24 +12,42 @@ server {
   add_header X-Frame-Options "DENY" always;
   add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
 
-  location /api/ {
-    proxy_pass ${API_UPSTREAM_URL}/;
-    proxy_ssl_server_name on;
+  # Verificación del certificado del proveedor (por defecto nginx no la hace).
+  proxy_ssl_verify on;
+  proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+  proxy_ssl_verify_depth 3;
+  proxy_ssl_server_name on;
+
+  # Lista cerrada, igual que proxy.php: solo las rutas que usa la tienda.
+  location ~ ^/api/(products(/search|/categories|/category/[a-z0-9-]+|/[0-9]+)?)$ {
+    limit_except GET { deny all; }
+    proxy_pass ${API_UPSTREAM_URL}/$1$is_args$args;
     proxy_set_header Cookie "";
     proxy_hide_header Set-Cookie;
     proxy_hide_header Access-Control-Allow-Origin;
   }
 
-  location /cdn/ {
-    proxy_pass ${CDN_UPSTREAM_URL}/;
-    proxy_ssl_server_name on;
+  location = /api/carts/add {
+    limit_except POST { deny all; }
+    proxy_pass ${API_UPSTREAM_URL}/carts/add;
     proxy_set_header Cookie "";
+    proxy_hide_header Set-Cookie;
+  }
+
+  location ~ ^/cdn/(product-images/[A-Za-z0-9/_.-]+\.(webp|png|jpg|jpeg))$ {
+    limit_except GET { deny all; }
+    proxy_pass ${CDN_UPSTREAM_URL}/$1;
+    proxy_set_header Cookie "";
+    proxy_hide_header Set-Cookie;
     expires 7d;
   }
 
+  location /api/ { return 404; }
+  location /cdn/ { return 404; }
+
   location /assets/ {
+    # Sin add_header aquí: en nginx anularía las cabeceras de seguridad del bloque server.
     expires 1y;
-    add_header Cache-Control "public, immutable";
   }
 
   location / {

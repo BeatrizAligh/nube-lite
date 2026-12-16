@@ -1,3 +1,4 @@
+import { discountedPrice } from '../../lib/format'
 import type { Product } from '../../api/types'
 
 export interface CartItem {
@@ -30,7 +31,7 @@ export function clampQuantity(quantity: number, stock: number): number {
 }
 
 export function unitPrice(item: Pick<CartItem, 'price' | 'discountPercentage'>): number {
-  return round2(item.price * (1 - item.discountPercentage / 100))
+  return discountedPrice(item.price, item.discountPercentage)
 }
 
 export function lineSubtotal(item: CartItem): number {

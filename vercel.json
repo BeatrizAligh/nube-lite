@@ -1,17 +1,55 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://dummyjson.com/:path*" },
-    { "source": "/cdn/:path*", "destination": "https://cdn.dummyjson.com/:path*" },
-    { "source": "/((?!api/|cdn/|assets/|bruma/|favicon).*)", "destination": "/index.html" }
+    {
+      "source": "/api/products",
+      "destination": "https://dummyjson.com/products"
+    },
+    {
+      "source": "/api/products/search",
+      "destination": "https://dummyjson.com/products/search"
+    },
+    {
+      "source": "/api/products/categories",
+      "destination": "https://dummyjson.com/products/categories"
+    },
+    {
+      "source": "/api/products/category/:slug([a-z0-9-]+)",
+      "destination": "https://dummyjson.com/products/category/:slug"
+    },
+    {
+      "source": "/api/products/:id(\\d+)",
+      "destination": "https://dummyjson.com/products/:id"
+    },
+    {
+      "source": "/api/carts/add",
+      "destination": "https://dummyjson.com/carts/add"
+    },
+    {
+      "source": "/cdn/product-images/:path*",
+      "destination": "https://cdn.dummyjson.com/product-images/:path*"
+    },
+    {
+      "source": "/((?!api/|cdn/|assets/|bruma/|favicon).*)",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "X-Frame-Options", "value": "DENY" },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
         {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(), geolocation=(), payment=()"

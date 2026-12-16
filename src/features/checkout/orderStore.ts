@@ -19,11 +19,11 @@ export interface ConfirmedOrder {
 }
 
 const storedOrder = z.object({
-  id: z.number().int(),
+  id: z.number().int().positive(),
   units: z.number().int().nonnegative(),
   total: z.number().nonnegative(),
   savings: z.number().nonnegative(),
-  payment: z.string(),
+  payment: z.enum(['Tarjeta', 'PSE', 'Contraentrega']),
   lines: z.array(
     z.object({
       id: z.number().int(),

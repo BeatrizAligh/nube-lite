@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { productSchema } from '../../api/schemas'
+import { productSchema, SAFE_IMAGE } from '../../api/schemas'
 import type { Product } from '../../api/types'
 
 /** Lo guardado se valida igual que una respuesta de la API: se descarta lo inválido. */
@@ -10,7 +10,8 @@ export function sanitizeWishlist(value: unknown): Product[] {
   const products: Product[] = []
   for (const raw of value) {
     const parsed = productSchema.safeParse(raw)
-    if (!parsed.success || seen.has(parsed.data.id)) continue
+    if (!parsed.success || seen.has(parsed.data.id) || !SAFE_IMAGE.test(parsed.data.thumbnail))
+      continue
     seen.add(parsed.data.id)
     products.push(parsed.data)
   }
