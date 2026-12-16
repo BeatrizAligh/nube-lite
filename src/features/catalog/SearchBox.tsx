@@ -58,6 +58,8 @@ export function SearchBox({ value, onSearch, control }: SearchBoxProps) {
     cancel: () => {
       window.clearTimeout(timer.current)
       timer.current = undefined
+      lastSent.current = ''
+      setText('')
     },
   }))
 

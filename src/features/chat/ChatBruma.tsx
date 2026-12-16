@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useLocation } from 'react-router-dom'
 import { ANSWERS, findAnswer } from './answers'
 
 interface Message {
@@ -20,9 +21,23 @@ export function ChatBruma() {
   const [text, setText] = useState('')
   const [messages, setMessages] = useState<Message[]>([{ id: 0, from: 'bruma', text: GREETING }])
   const nextId = useRef(1)
+  const replyTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(replyTimer.current), [])
   const listRef = useRef<HTMLOListElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const titleId = useId()
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const { pathname } = useLocation()
+  const [lastPath, setLastPath] = useState(pathname)
+  // Al cambiar de página el panel se cierra.
+  if (pathname !== lastPath) {
+    setLastPath(pathname)
+    setOpen(false)
+  }
+  const closeChat = () => {
+    setOpen(false)
+    triggerRef.current?.focus({ preventScroll: true })
+  }
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
@@ -32,18 +47,21 @@ export function ChatBruma() {
     if (!open) return
     inputRef.current?.focus()
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') closeChat()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
   const ask = (question: string, answer: string) => {
-    setMessages((list) => [...list, { id: nextId.current++, from: 'usuario', text: question }])
+    const questionId = nextId.current++
+    const answerId = nextId.current++
+    setMessages((list) => [...list, { id: questionId, from: 'usuario', text: question }])
     setTyping(true)
-    window.setTimeout(() => {
+    window.clearTimeout(replyTimer.current)
+    replyTimer.current = window.setTimeout(() => {
       setTyping(false)
-      setMessages((list) => [...list, { id: nextId.current++, from: 'bruma', text: answer }])
+      setMessages((list) => [...list, { id: answerId, from: 'bruma', text: answer }])
     }, 750)
   }
 
@@ -56,7 +74,7 @@ export function ChatBruma() {
   }
 
   return (
-    <div className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
+    <div className="fixed right-3 bottom-3 z-40 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
       <AnimatePresence>
         {open ? (
           <motion.section
@@ -85,7 +103,7 @@ export function ChatBruma() {
               </div>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={closeChat}
                 aria-label="Cerrar el chat"
                 className="grid size-9 place-items-center rounded-full bg-white/15 transition-transform hover:rotate-90"
               >
@@ -95,7 +113,7 @@ export function ChatBruma() {
             <ol
               data-lenis-prevent
               ref={listRef}
-              className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
+              className="min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-4"
               aria-live="polite"
             >
               {messages.map((message) => (
@@ -103,7 +121,7 @@ export function ChatBruma() {
                   key={message.id}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className={`max-w-[85%] rounded-[20px] px-4 py-2.5 text-[15px] leading-snug ${
+                  className={`max-w-[85%] rounded-[20px] [overflow-wrap:anywhere] px-4 py-2.5 text-[15px] leading-snug ${
                     message.from === 'bruma'
                       ? 'rounded-bl-md bg-tinte'
                       : 'ml-auto rounded-br-md bg-cobalto text-white'
@@ -173,11 +191,12 @@ export function ChatBruma() {
         ) : null}
       </AnimatePresence>
       <motion.button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label={open ? 'Cerrar el chat con Bruma' : 'Abrir el chat con Bruma'}
-        className="relative grid size-16 place-items-center rounded-full bg-cobalto shadow-[0_14px_30px_rgba(36,71,238,0.45)]"
+        className="relative grid size-12 place-items-center rounded-full bg-cobalto sm:size-16 shadow-[0_14px_30px_rgba(36,71,238,0.45)]"
         whileHover={{ scale: 1.08, rotate: -6 }}
         whileTap={{ scale: 0.92 }}
       >
@@ -186,7 +205,7 @@ export function ChatBruma() {
           alt=""
           width={52}
           height={52}
-          className="size-[52px] object-contain"
+          className="size-10 object-contain sm:size-[52px]"
         />
         {!open ? (
           <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-amarillo text-[11px] font-black text-noche">

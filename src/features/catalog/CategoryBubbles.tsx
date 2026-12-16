@@ -30,13 +30,21 @@ export function CategoryBubbles({ value, onChange }: CategoryBubblesProps) {
     const max = () => rail.scrollWidth - rail.clientWidth
     const clamp = (value: number) => Math.max(0, Math.min(max(), value))
     const tick = () => {
-      const diff = target - rail.scrollLeft
-      if (Math.abs(diff) < 0.5 || reduce) {
+      target = clamp(target)
+      const previous = rail.scrollLeft
+      const diff = target - previous
+      if (reduce || Math.abs(diff) < 1) {
         rail.scrollLeft = target
         frame = 0
         return
       }
-      rail.scrollLeft += diff * 0.14
+      rail.scrollLeft = previous + diff * 0.14
+      // Si el navegador ya no puede avanzar (redimensión o redondeo), se termina.
+      if (rail.scrollLeft === previous) {
+        rail.scrollLeft = target
+        frame = 0
+        return
+      }
       frame = requestAnimationFrame(tick)
     }
     const glide = () => {
@@ -44,13 +52,15 @@ export function CategoryBubbles({ value, onChange }: CategoryBubblesProps) {
     }
 
     const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || event.metaKey) return // zoom del navegador
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
       if (max() <= 0) return
       const atStart = target <= 0 && event.deltaY < 0
       const atEnd = target >= max() - 1 && event.deltaY > 0
       if (atStart || atEnd) return
       event.preventDefault()
-      target = clamp(target + event.deltaY * 1.4)
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rail.clientWidth : 1
+      target = clamp(target + event.deltaY * unit * 1.4)
       glide()
     }
 
@@ -96,7 +106,13 @@ export function CategoryBubbles({ value, onChange }: CategoryBubblesProps) {
     }
 
     rail.addEventListener('wheel', onWheel, { passive: false })
+    const onCancel = () => {
+      dragging = false
+      velocity = 0
+      moved = 0
+    }
     rail.addEventListener('pointerdown', onDown)
+    window.addEventListener('pointercancel', onCancel)
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
     rail.addEventListener('click', onClick, true)
@@ -105,6 +121,7 @@ export function CategoryBubbles({ value, onChange }: CategoryBubblesProps) {
       cancelAnimationFrame(frame)
       rail.removeEventListener('wheel', onWheel)
       rail.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('pointercancel', onCancel)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
       rail.removeEventListener('click', onClick, true)
