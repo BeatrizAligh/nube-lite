@@ -10,7 +10,7 @@ interface Shortcut {
   key: string
   label: string
   hint: string
-  run: (go: (to: string) => void) => void | Promise<void>
+  run: (go: (to: string, toResults?: boolean) => void) => void | Promise<void>
 }
 
 const fillCart = async () => {
@@ -23,25 +23,30 @@ const fillCart = async () => {
 
 /** Atajos para revisar cada vista y estado que pide el enunciado. */
 const SHORTCUTS: Shortcut[] = [
-  { key: '1', label: 'Catálogo', hint: 'HU-01 · grilla de 12', run: (go) => go('/productos') },
+  {
+    key: '1',
+    label: 'Catálogo',
+    hint: 'HU-01 · grilla de 12',
+    run: (go) => go('/productos', true),
+  },
   {
     key: '2',
     label: 'Cargando',
     hint: 'HU-01 · esqueleto',
-    run: (go) => go('/productos?simular=carga'),
+    run: (go) => go('/productos?simular=carga', true),
   },
   {
     key: '3',
     label: 'Error con «Reintentar»',
     hint: 'HU-01',
-    run: (go) => go('/productos?simular=error'),
+    run: (go) => go('/productos?simular=error', true),
   },
-  { key: '4', label: 'Lista vacía', hint: 'HU-01', run: (go) => go('/productos?q=zzzzzz') },
+  { key: '4', label: 'Lista vacía', hint: 'HU-01', run: (go) => go('/productos?q=zzzzzz', true) },
   {
     key: '5',
     label: 'Búsqueda + categoría + orden en la URL',
     hint: 'HU-02',
-    run: (go) => go('/productos?q=lip&categoria=beauty&orden=precio-desc'),
+    run: (go) => go('/productos?q=lip&categoria=beauty&orden=precio-desc', true),
   },
   {
     key: '6',
@@ -102,7 +107,10 @@ export function DemoPanel() {
 
   const run = (shortcut: Shortcut) => {
     setOpen(false)
-    Promise.resolve(shortcut.run((to) => navigate(to))).catch(() =>
+    // Los estados del catálogo se ven en la sección de productos: se baja directo a ella.
+    const go = (to: string, toResults = false) =>
+      navigate(to, toResults ? { state: { irAResultados: true } } : undefined)
+    Promise.resolve(shortcut.run(go)).catch(() =>
       toast.error('No se pudo preparar ese estado. Revisa tu conexión.'),
     )
   }
