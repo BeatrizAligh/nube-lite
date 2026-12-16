@@ -3,7 +3,6 @@ import { motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useRef } from 'react'
 import { catalogQuery, categoriesQuery } from '../api/queries'
 import { Bruma } from '../components/Bruma'
-import { CloudDivider } from '../components/CloudDivider'
 import { Reveal } from '../components/Reveal'
 import { Floaties, type Floaty } from '../components/Floaties'
 import { CatalogSkeleton, EmptyState, ErrorState } from '../features/catalog/CatalogStates'
@@ -152,7 +151,6 @@ export function CatalogPage() {
     <>
       <Hero q={query.q} onSearch={onSearch} />
 
-      <CloudDivider />
       <section aria-labelledby="categorias-titulo" className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
         <Reveal>
           <h2 id="categorias-titulo" className="text-3xl sm:text-[44px]">
@@ -166,7 +164,6 @@ export function CatalogPage() {
         </Reveal>
       </section>
 
-      <CloudDivider />
       <section
         ref={resultsRef}
         aria-labelledby="resultados-titulo"

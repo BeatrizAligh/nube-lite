@@ -142,9 +142,77 @@
           transform: scaleX(1);
         }
       }
+      #carga .bruma {
+        left: 42px;
+        width: 137px;
+        height: 220px;
+        animation: carga-trote 0.45s ease-in-out infinite;
+      }
+      #carga .estela {
+        position: absolute;
+        left: 0;
+        height: 6px;
+        border-radius: 9px;
+        background: #2447ee;
+        opacity: 0.25;
+        animation: carga-estela 0.6s linear infinite;
+      }
+      #carga .e1 {
+        top: 90px;
+        width: 40px;
+      }
+      #carga .e2 {
+        top: 120px;
+        width: 56px;
+        animation-delay: -0.2s;
+      }
+      #carga .e3 {
+        top: 150px;
+        width: 32px;
+        animation-delay: -0.4s;
+      }
+      #carga .suelo {
+        position: absolute;
+        left: -30px;
+        right: -30px;
+        bottom: 2px;
+        height: 4px;
+        background: repeating-linear-gradient(
+          90deg,
+          rgba(16, 26, 56, 0.18) 0 18px,
+          transparent 18px 34px
+        );
+        animation: carga-suelo 0.5s linear infinite;
+      }
+      @keyframes carga-trote {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-6px);
+        }
+      }
+      @keyframes carga-estela {
+        from {
+          transform: translateX(30px);
+          opacity: 0.35;
+        }
+        to {
+          transform: translateX(-40px);
+          opacity: 0;
+        }
+      }
+      @keyframes carga-suelo {
+        to {
+          background-position: -34px 0;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         #carga .bruma,
-        #carga .sombra {
+        #carga .sombra,
+        #carga .estela,
+        #carga .suelo {
           animation: none;
         }
       }
@@ -156,10 +224,13 @@
       <div class="escena">
         <span class="halo"></span>
         <span class="sombra"></span>
-        <img class="bruma" src="/bruma/bruma.webp" alt="" width="200" height="200" />
+        <span class="estela e1"></span><span class="estela e2"></span
+        ><span class="estela e3"></span>
+        <img class="bruma" src="/bruma/corre.webp" alt="" width="137" height="220" />
+        <span class="suelo"></span>
       </div>
       <p>Nube Lite</p>
-      <small>Bruma está preparando tu nube…</small>
+      <small>Bruma va corriendo por tu nube…</small>
       <div class="barra"><span></span></div>
     </div>
     <div id="root"></div>

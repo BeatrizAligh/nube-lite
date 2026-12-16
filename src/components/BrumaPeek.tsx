@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion, type TargetAndTransition } from 'motion/react'
 import { useEffect, useState } from 'react'
+import { Bruma } from './Bruma'
 
 type Side = 'izquierda' | 'derecha' | 'abajo'
 const SIDES: Side[] = ['derecha', 'izquierda', 'abajo']
@@ -54,16 +55,14 @@ export function BrumaPeek() {
           exit={place.hidden}
           transition={{ type: 'spring', stiffness: 140, damping: 16 }}
         >
-          <motion.img
-            src="/bruma/bruma.webp"
-            alt=""
-            width={160}
-            height={160}
-            className="w-full drop-shadow-[0_14px_20px_rgba(16,26,56,0.25)]"
-            style={{ rotate: place.rotate, scaleX: side === 'izquierda' ? -1 : 1 }}
+          <motion.div
+            style={{ rotate: place.rotate }}
             animate={{ rotate: [place.rotate, place.rotate + 6, place.rotate - 4, place.rotate] }}
             transition={{ duration: 1.4, delay: 0.5, ease: 'easeInOut' }}
-          />
+          >
+            {/* Modelo 3D saludando (la ilustración queda como respaldo mientras carga). */}
+            <Bruma pose="saludo" float={false} className="w-full" />
+          </motion.div>
           <motion.span
             className={`absolute -top-6 rounded-full bg-superficie px-3 py-1.5 text-sm font-bold whitespace-nowrap text-tinta shadow-[0_10px_24px_rgba(16,26,56,0.15)] ${side === 'derecha' ? 'right-[60%]' : 'left-[60%]'}`}
             initial={{ opacity: 0, scale: 0.6 }}
