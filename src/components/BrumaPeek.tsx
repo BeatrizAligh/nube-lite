@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion, type TargetAndTransition } from 'motion/react'
 import { useEffect, useState } from 'react'
+import { useMediaQuery } from '../lib/useMediaQuery'
 import { Bruma } from './Bruma'
 
 type Side = 'izquierda' | 'derecha' | 'abajo'
@@ -23,9 +24,11 @@ const PLACES: Record<
 export function BrumaPeek() {
   const reduce = useReducedMotion()
   const [side, setSide] = useState<Side | null>(null)
+  // Solo en pantallas grandes: en móvil y tablet taparía acciones de compra.
+  const enabled = useMediaQuery('(min-width: 1280px)')
 
   useEffect(() => {
-    if (reduce) return
+    if (reduce || !enabled) return
     let timer = 0
     let turn = 0
     const schedule = (wait: number) => {
@@ -39,8 +42,9 @@ export function BrumaPeek() {
     }
     schedule(12_000)
     return () => window.clearTimeout(timer)
-  }, [reduce])
+  }, [reduce, enabled])
 
+  if (!enabled || reduce) return null
   const place = side ? PLACES[side] : null
 
   return (
@@ -49,7 +53,7 @@ export function BrumaPeek() {
         <motion.div
           key={side}
           aria-hidden="true"
-          className={`pointer-events-none fixed z-30 w-28 sm:w-40 ${place.box}`}
+          className={`pointer-events-none fixed z-30 w-40 ${place.box}`}
           initial={place.hidden}
           animate={place.shown}
           exit={place.hidden}

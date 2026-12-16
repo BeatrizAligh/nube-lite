@@ -29,7 +29,10 @@ export function ParallaxSky() {
   const nubesCerca = useTransform(scrollY, [0, 4000], [0, -1300 * k])
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 -z-10 hidden overflow-hidden sm:block"
+    >
       {/* Luz del cielo */}
       <div className="absolute inset-x-0 top-0 h-[60vh] bg-[radial-gradient(ellipse_at_70%_0%,var(--color-tinte)_0%,transparent_65%)]" />
 

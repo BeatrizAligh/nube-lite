@@ -58,7 +58,7 @@ export function Header() {
               <path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z" />
             </svg>
             {wished > 0 ? (
-              <span className="absolute -top-0.5 -right-0.5 grid min-w-5 place-items-center rounded-full bg-[#ef4f6b] px-1 text-[11px] leading-5 font-bold text-white">
+              <span className="absolute -top-0.5 -right-0.5 grid min-w-5 place-items-center rounded-full bg-[#c92e50] px-1 text-[11px] leading-5 font-bold text-white">
                 {wished}
               </span>
             ) : null}

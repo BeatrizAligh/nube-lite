@@ -129,8 +129,8 @@ function ProductDetail({ id }: { id: string | undefined }) {
         <span aria-hidden="true">‹</span> Volver al catálogo
       </Link>
 
-      <div className="mt-6 grid items-start gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-        <section aria-label="Galería de imágenes">
+      <div className="mt-6 grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
+        <section className="min-w-0" aria-label="Galería de imágenes">
           <div className="relative">
             <Floaties items={STAGE_FLOATIES} />
             <motion.div
@@ -199,11 +199,11 @@ function ProductDetail({ id }: { id: string | undefined }) {
           </div>
           {gallery.length > 1 ? (
             <ul
-              className="mt-8 flex snap-x gap-3 overflow-x-auto px-1 pt-2 pb-3 [scrollbar-width:thin] sm:justify-center"
+              className="mt-8 flex max-w-full snap-x justify-start gap-3 overflow-x-auto px-1 pt-2 pb-3 [scrollbar-width:thin] sm:justify-center"
               aria-label="Miniaturas"
             >
               {gallery.map((src, index) => (
-                <li key={src}>
+                <li key={src} className="shrink-0">
                   <button
                     type="button"
                     onClick={() => setSelected(index)}

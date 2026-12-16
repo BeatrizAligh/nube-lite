@@ -200,3 +200,34 @@ html.lenis body {
 .lenis.lenis-stopped {
   overflow: hidden;
 }
+
+/* Títulos con texto dinámico (búsquedas, nombres): nunca ensanchan la página. */
+h1,
+h2,
+h3 {
+  overflow-wrap: anywhere;
+}
+
+/* Carrito lateral en pantallas bajas: todo el panel se desplaza. */
+@media (max-height: 560px) {
+  .cart-drawer {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .cart-drawer > div {
+    flex-shrink: 0;
+    flex-basis: auto;
+  }
+  .cart-drawer ul {
+    flex: none;
+    overflow-y: visible;
+  }
+}
+
+/* Modo oscuro: cobalto más profundo para fondos y uno claro para textos y enlaces (AA). */
+.dark {
+  --color-cobalto: #3655dc;
+}
+.dark .text-cobalto {
+  color: #a5b5ff;
+}

@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Isotype } from './Isotype'
 
@@ -12,14 +12,25 @@ export function PageIris() {
   const reduce = useReducedMotion()
   const [previous, setPrevious] = useState(pathname)
   const [run, setRun] = useState(0)
+  // La capa solo existe durante la animación: al terminar se retira (no queda nada en pantalla).
+  const [active, setActive] = useState(false)
 
   // Solo cuando cambia la página (no con filtros ni búsquedas).
   if (pathname !== previous) {
     setPrevious(pathname)
-    if (!reduce) setRun((value) => value + 1)
+    if (!reduce) {
+      setRun((value) => value + 1)
+      setActive(true)
+    }
   }
 
-  if (run === 0) return null
+  useEffect(() => {
+    if (!active) return
+    const fallback = window.setTimeout(() => setActive(false), 1200)
+    return () => window.clearTimeout(fallback)
+  }, [active, run])
+
+  if (!active) return null
   const radius =
     typeof window === 'undefined'
       ? 1600
@@ -33,6 +44,7 @@ export function PageIris() {
       initial={{ '--iris': '0px' } as Record<string, string>}
       animate={{ '--iris': `${radius}px` } as Record<string, string>}
       transition={{ duration: 0.75, ease: [0.65, 0, 0.35, 1], delay: 0.12 }}
+      onAnimationComplete={() => setActive(false)}
       style={{
         maskImage:
           'radial-gradient(circle at 50% 50%, transparent var(--iris), #000 calc(var(--iris) + 1px))',

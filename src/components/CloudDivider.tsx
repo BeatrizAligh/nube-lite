@@ -18,7 +18,7 @@ function Band({ className, flip = false }: { className: string; flip?: boolean }
     <svg
       viewBox="0 0 2400 80"
       preserveAspectRatio="none"
-      className={`absolute inset-y-0 left-0 h-full w-[200%] fill-current ${className}`}
+      className={`absolute inset-y-0 left-0 h-full w-[200%] min-w-[1680px] fill-current sm:min-w-[2400px] ${className}`}
     >
       {tile(0)}
       {tile(1200)}

@@ -99,7 +99,7 @@ export function SkyScene() {
       <motion.div className="absolute inset-0" style={{ y: medio }}>
         <FlatCloud className="absolute top-[22%] right-[-2%] hidden w-[460px] animate-[deriva_38s_ease-in-out_infinite] text-[#f6f3ea] lg:block dark:text-[#aab6f2]" />
         <FlatCloud className="absolute top-[44%] right-[22%] hidden w-[300px] animate-[deriva_46s_ease-in-out_infinite_reverse] text-[#b8c4fa] opacity-80 lg:block dark:text-[#7d8fe8]" />
-        <div className="absolute top-[80%] left-[4%] hidden animate-[deriva_30s_ease-in-out_infinite] items-center text-[#f6f3ea] sm:flex">
+        <div className="absolute top-[86%] left-[46%] hidden animate-[deriva_30s_ease-in-out_infinite] items-center text-[#f6f3ea] lg:flex">
           <span className="mr-1 flex flex-col gap-1.5">
             <span className="block h-1 w-10 rounded-full bg-amarillo" />
             <span className="block h-1 w-14 rounded-full bg-amarillo" />

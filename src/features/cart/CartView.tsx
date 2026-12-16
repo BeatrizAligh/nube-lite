@@ -67,15 +67,15 @@ export function CartView({ onNavigate, headingId }: CartViewProps) {
               animate={{ opacity: 1, x: 0, rotate: 0, scale: 1 }}
               exit={{ opacity: 0, x: -140, rotate: -8, scale: 0.9, transition: { duration: 0.28 } }}
               transition={{ type: 'spring', stiffness: 280, damping: 18, delay: index * 0.06 }}
-              className="grid grid-cols-[84px_1fr_auto] items-start gap-x-4"
+              className="grid grid-cols-[64px_minmax(0,1fr)] items-start gap-x-3 sm:grid-cols-[84px_minmax(0,1fr)_auto] sm:gap-x-4"
             >
-              <div className="relative size-[84px] rounded-[26px] bg-tinte">
+              <div className="relative size-16 rounded-[22px] bg-tinte sm:size-[84px] sm:rounded-[26px]">
                 {/* Rebota cada vez que cambia la cantidad */}
                 <motion.img
                   key={item.quantity}
                   src={item.thumbnail}
                   alt=""
-                  className="absolute -top-3 left-0 size-[90px] object-contain drop-shadow-[0_10px_10px_rgba(16,26,56,0.15)]"
+                  className="absolute -top-2 left-0 size-[70px] object-contain sm:-top-3 sm:size-[90px] drop-shadow-[0_10px_10px_rgba(16,26,56,0.15)]"
                   loading="lazy"
                   initial={{ scale: 1.25, rotate: -16, y: -6 }}
                   animate={{ scale: 1, rotate: -6, y: 0 }}
@@ -86,7 +86,7 @@ export function CartView({ onNavigate, headingId }: CartViewProps) {
               <div className="min-w-0">
                 <p className="leading-5 font-semibold">{item.title}</p>
                 <p className="mt-1 text-sm text-gris">{formatUsd(unitPrice(item))} c/u</p>
-                <div className="mt-2 flex items-center gap-3">
+                <div className="mt-2 flex flex-wrap items-center gap-2 sm:gap-3">
                   <QuantityStepper
                     value={item.quantity}
                     max={item.stock}
@@ -104,7 +104,7 @@ export function CartView({ onNavigate, headingId }: CartViewProps) {
               </div>
               <motion.p
                 key={lineSubtotal(item)}
-                className="font-display text-lg font-black tabular-nums"
+                className="col-start-2 mt-2 justify-self-start font-display text-lg font-black tabular-nums sm:col-start-3 sm:row-start-1 sm:mt-0 sm:justify-self-auto"
                 initial={{ scale: 1.25, y: -4 }}
                 animate={{ scale: 1, y: 0 }}
                 transition={{ type: 'spring', stiffness: 500, damping: 14 }}
