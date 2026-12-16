@@ -25,20 +25,3 @@ export function studioPhoto(id: number): string | undefined {
 
 /** Producto destacado del catálogo («favorito de la semana»). */
 export const FEATURED_ID = 175
-
-/**
- * Categorías de siluetas altas o compactas: su foto puede salir de la tarjeta sin tapar
- * nada. Las anchas o planas (muebles, portátiles, gafas, autos, ropa) se quedan dentro.
- */
-export const POP_CATEGORIES = new Set([
-  'beauty',
-  'fragrances',
-  'skin-care',
-  'home-decoration',
-  'kitchen-accessories',
-  'sports-accessories',
-  'groceries',
-  'womens-bags',
-  'smartphones',
-  'mobile-accessories',
-])

@@ -28,6 +28,7 @@ export function Header() {
           </NavLink>
           <NavLink
             to="/productos?orden=calificacion"
+            state={{ irAResultados: true }}
             className={() => navClass({ isActive: false })}
           >
             Mejor calificados

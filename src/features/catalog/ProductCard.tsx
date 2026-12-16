@@ -6,7 +6,7 @@ import { productQuery } from '../../api/queries'
 import type { Product } from '../../api/types'
 import { Stars } from '../../components/Stars'
 import { categoryLabel } from '../../lib/categories'
-import { POP_CATEGORIES, studioPhoto } from '../../lib/studio'
+import { studioPhoto } from '../../lib/studio'
 import { discountedPrice, formatUsd } from '../../lib/format'
 import { useTilt } from '../../lib/useTilt'
 import { useAddToCart } from '../cart/useAddToCart'
@@ -63,8 +63,6 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
   const discount = Math.round(product.discountPercentage)
   const out = product.stock < 1
   const photo = studioPhoto(product.id)
-  // Sale de la tarjeta solo si su silueta lo permite (y no hay foto de estudio).
-  const pops = !photo && POP_CATEGORIES.has(product.category)
   const prefetch = () => void queryClient.prefetchQuery(productQuery(product.id))
 
   const plus = (
@@ -111,7 +109,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
         transition={{ type: 'spring', stiffness: 300, damping: 18 }}
       >
         <div
-          className={`relative aspect-[10/9] rounded-[24px] ${photo ? 'overflow-hidden' : ''} ${STAGES[(index + Math.floor(index / 4)) % 2]} shadow-[inset_0_2px_0_rgba(255,255,255,0.6),inset_0_-20px_34px_rgba(16,26,56,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]`}
+          className={`relative aspect-[10/9] rounded-[24px] overflow-hidden ${STAGES[(index + Math.floor(index / 4)) % 2]} shadow-[inset_0_2px_0_rgba(255,255,255,0.6),inset_0_-20px_34px_rgba(16,26,56,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]`}
         >
           {photo ? (
             // Foto de estudio: ocupa todo el escenario.
@@ -142,9 +140,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
                 loading="lazy"
                 width={300}
                 height={300}
-                className={`absolute left-1/2 aspect-square -translate-x-1/2 object-contain object-bottom drop-shadow-[0_14px_14px_rgba(16,26,56,0.22)] transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-translate-y-3 group-hover:scale-[1.06] ${
-                  pops ? 'bottom-[5%] w-[106%]' : 'bottom-[8%] w-[80%]'
-                }`}
+                className={`absolute left-1/2 aspect-square -translate-x-1/2 object-contain object-bottom drop-shadow-[0_14px_14px_rgba(16,26,56,0.22)] transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-translate-y-3 group-hover:scale-[1.06] bottom-[8%] w-[80%]`}
               />
             </>
           )}

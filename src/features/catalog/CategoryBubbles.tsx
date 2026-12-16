@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'motion/react'
+import { useEffect, useRef } from 'react'
 import { categoriesQuery, categoryCoversQuery } from '../../api/queries'
 import { Isotype } from '../../components/Isotype'
 import { CATEGORY_IMAGES, categoryLabel } from '../../lib/categories'
@@ -16,6 +17,25 @@ export function CategoryBubbles({ value, onChange }: CategoryBubblesProps) {
   // Las categorías sin imagen propia usan la miniatura de su primer producto.
   const { data: covers } = useQuery(categoryCoversQuery())
   const options = [{ slug: '', name: 'Todo' }, ...(data ?? [])]
+  const railRef = useRef<HTMLDivElement>(null)
+
+  // La rueda del mouse mueve el carrusel de lado; en los extremos vuelve a mover la página.
+  useEffect(() => {
+    const rail = railRef.current
+    if (!rail) return
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
+      const max = rail.scrollWidth - rail.clientWidth
+      if (max <= 0) return
+      const atStart = rail.scrollLeft <= 0 && event.deltaY < 0
+      const atEnd = rail.scrollLeft >= max - 1 && event.deltaY > 0
+      if (atStart || atEnd) return
+      event.preventDefault()
+      rail.scrollBy({ left: event.deltaY, behavior: 'auto' })
+    }
+    rail.addEventListener('wheel', onWheel, { passive: false })
+    return () => rail.removeEventListener('wheel', onWheel)
+  }, [])
 
   return (
     <div>
@@ -32,6 +52,7 @@ export function CategoryBubbles({ value, onChange }: CategoryBubblesProps) {
         </p>
       ) : null}
       <div
+        ref={railRef}
         role="group"
         aria-label="Filtrar por categoría"
         className="-mx-4 -mt-4 -mb-8 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pt-12 pb-14 [scrollbar-width:none] sm:-mx-6 sm:gap-7 sm:scroll-px-6 sm:px-6"

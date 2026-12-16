@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useLocation } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useRef } from 'react'
 import { catalogQuery, categoriesQuery } from '../api/queries'
@@ -126,6 +127,22 @@ export function CatalogPage() {
   const lastPage = useRef(query.page)
   // Solo la paginación desplaza a la grilla; un filtro que vuelve a la página 1 no.
   const fromPagination = useRef(false)
+  const location = useLocation()
+
+  // Enlaces como «Mejor calificados» piden bajar directo a los productos.
+  useEffect(() => {
+    const state = location.state as { irAResultados?: boolean } | null
+    if (!state?.irAResultados) return
+    const timer = window.setTimeout(
+      () =>
+        resultsRef.current?.scrollIntoView({
+          behavior: reduce ? 'auto' : 'smooth',
+          block: 'start',
+        }),
+      80,
+    )
+    return () => window.clearTimeout(timer)
+  }, [location.key, location.state, reduce])
 
   const onSearch = useCallback((q: string) => update({ q }, { replace: true }), [update])
 
