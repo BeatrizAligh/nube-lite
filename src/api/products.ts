@@ -1,5 +1,6 @@
 import { request } from './client'
-import { categoriesSchema, productPageSchema, productSchema } from './schemas'
+import { toApiQuery } from '../lib/searchTerms'
+import { categoriesSchema, productPageSchema, productSchema, categoryCoversSchema } from './schemas'
 import type {
   CatalogQuery,
   CatalogResult,
@@ -49,7 +50,8 @@ export async function fetchCatalog(
 ): Promise<CatalogResult> {
   const { category, sort, page } = query
   // La búsqueda se limita y normaliza antes de salir hacia la API.
-  const q = query.q.slice(0, MAX_QUERY).trim()
+  // DummyJSON busca en inglés: se traducen las palabras comunes en español.
+  const q = toApiQuery(query.q.slice(0, MAX_QUERY).trim())
   const skip = (page - 1) * PAGE_SIZE
   const params = new URLSearchParams()
 
@@ -96,4 +98,17 @@ export function fetchCategories(signal?: AbortSignal): Promise<Category[]> {
 
 export function fetchProduct(id: number, signal?: AbortSignal): Promise<Product> {
   return request<Product>(`/products/${id}`, { signal, schema: productSchema })
+}
+
+/** Una miniatura por categoría (la primera de cada una), en una sola petición liviana. */
+export async function fetchCategoryCovers(signal?: AbortSignal): Promise<Record<string, string>> {
+  const data = await request(`/products?limit=0&select=category,thumbnail`, {
+    signal,
+    schema: categoryCoversSchema,
+  })
+  const covers: Record<string, string> = {}
+  for (const product of data.products) {
+    if (!covers[product.category] && product.thumbnail) covers[product.category] = product.thumbnail
+  }
+  return covers
 }
