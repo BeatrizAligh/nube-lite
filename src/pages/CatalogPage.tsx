@@ -206,7 +206,7 @@ export function CatalogPage() {
             />
           ) : data ? (
             <div
-              className={`grid grid-cols-2 gap-x-3 gap-y-12 pt-8 transition-opacity duration-300 sm:gap-x-6 sm:gap-y-16 lg:grid-cols-4 ${isPlaceholderData ? 'opacity-50' : ''}`}
+              className={`grid grid-cols-1 gap-x-3 gap-y-10 pt-8 sm:grid-cols-2 transition-opacity duration-300 sm:gap-x-6 sm:gap-y-16 lg:grid-cols-4 ${isPlaceholderData ? 'opacity-50' : ''}`}
               aria-busy={isPlaceholderData}
             >
               {data.products.map((product, index) => (

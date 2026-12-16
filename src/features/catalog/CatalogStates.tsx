@@ -6,7 +6,7 @@ export function CatalogSkeleton() {
     <div
       role="status"
       aria-label="Cargando productos"
-      className="grid grid-cols-2 gap-x-3 gap-y-8 pt-4 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4"
+      className="grid grid-cols-1 gap-x-3 gap-y-8 pt-4 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4"
     >
       {Array.from({ length: 8 }, (_, index) => (
         <div

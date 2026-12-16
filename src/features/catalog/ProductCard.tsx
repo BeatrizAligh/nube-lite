@@ -73,14 +73,14 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
       disabled={out}
       onClick={() => addToCart(product, 1, imageRef.current)}
       aria-label={out ? `${product.title} agotado` : `Agregar ${product.title} al carrito`}
-      className="relative z-10 grid size-9 shrink-0 place-items-center rounded-full bg-cobalto text-white shadow-[0_10px_20px_rgba(36,71,238,0.35)] transition-colors hover:bg-cobalto-hondo disabled:bg-gris-claro sm:size-12"
+      className="relative z-10 grid size-12 shrink-0 place-items-center rounded-full bg-cobalto text-white shadow-[0_10px_20px_rgba(36,71,238,0.35)] transition-colors hover:bg-cobalto-hondo disabled:bg-gris-claro"
       whileHover={{ scale: 1.1, rotate: 90 }}
       whileTap={{ scale: 0.8 }}
       transition={{ type: 'spring', stiffness: 400, damping: 12 }}
     >
       <svg
         viewBox="0 0 24 24"
-        className="size-5 sm:size-6"
+        className="size-6"
         stroke="currentColor"
         strokeWidth="3"
         strokeLinecap="round"
@@ -103,7 +103,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
     >
       {/* Tarjeta contenida: foto en su escenario arriba, datos y acción abajo. */}
       <motion.div
-        className="relative flex h-full flex-col rounded-[30px] bg-superficie p-2 shadow-[0_16px_36px_rgba(16,26,56,0.08)] ring-1 ring-linea transition-shadow duration-300 group-hover:shadow-[0_26px_50px_rgba(36,71,238,0.18)] sm:p-2.5"
+        className="relative flex h-full flex-col rounded-[30px] bg-superficie p-2.5 shadow-[0_16px_36px_rgba(16,26,56,0.08)] ring-1 ring-linea transition-shadow duration-300 group-hover:shadow-[0_26px_50px_rgba(36,71,238,0.18)]"
         style={tilt.style}
         onPointerMove={tilt.onPointerMove}
         onPointerLeave={tilt.onPointerLeave}
@@ -149,15 +149,15 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
             </>
           )}
           {discount > 0 ? (
-            <span className="absolute top-2.5 left-2.5 rounded-full bg-amarillo px-2.5 py-0.5 text-[13px] font-bold text-noche sm:top-3 sm:left-3 sm:text-sm">
+            <span className="absolute top-3 left-3 rounded-full bg-amarillo px-2.5 py-0.5 text-sm font-bold text-noche">
               −{discount}%
             </span>
           ) : null}
-          <WishButton product={product} className="absolute top-2 right-2 !size-9 sm:!size-10" />
+          <WishButton product={product} className="absolute top-2 right-2 !size-10" />
         </div>
 
-        <div className="flex flex-1 flex-col px-1.5 pt-3 pb-1 sm:px-2 sm:pt-4">
-          <h3 className="line-clamp-2 min-h-10 text-[15px] leading-5 font-bold sm:min-h-11 sm:text-[17px] sm:leading-[22px]">
+        <div className="flex flex-1 flex-col px-2 pt-4 pb-1">
+          <h3 className="line-clamp-2 min-h-11 text-[17px] leading-[22px] font-bold">
             <Link
               to={`/productos/${product.id}`}
               className="rounded-md after:absolute after:inset-0 after:rounded-[30px] after:content-[''] focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-4 focus-visible:after:outline-cobalto"
@@ -165,24 +165,22 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
               {product.title}
             </Link>
           </h3>
-          <p className="mt-0.5 truncate text-[13px] text-gris sm:text-sm">
+          <p className="mt-0.5 truncate text-sm text-gris">
             {product.brand ?? categoryLabel(product.category)}
           </p>
           <Stars rating={product.rating} size={12} className="mt-1.5 text-[13px]" />
           {/* Móvil: precio en su propia fila para que siempre quepa; escritorio: acción a la derecha. */}
           <div className="mt-auto grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-2 pt-3">
-            <p className="col-span-2 font-display text-base leading-6 font-black whitespace-nowrap tabular-nums min-[380px]:text-lg sm:col-span-1 sm:text-[22px] sm:leading-7">
+            <p className="font-display text-[22px] leading-7 font-black whitespace-nowrap tabular-nums">
               {formatUsd(price)}
             </p>
             {discount > 0 ? (
-              <p className="col-start-1 row-start-2 self-center text-xs text-gris-claro line-through tabular-nums sm:self-start sm:text-[13px]">
+              <p className="col-start-1 row-start-2 self-start text-[13px] text-gris-claro line-through tabular-nums">
                 <span className="sr-only">Antes </span>
                 {formatUsd(product.price)}
               </p>
             ) : null}
-            <div className="col-start-2 row-start-2 sm:row-span-2 sm:row-start-1 sm:self-center">
-              {plus}
-            </div>
+            <div className="col-start-2 row-span-2 row-start-1 self-center">{plus}</div>
           </div>
         </div>
       </motion.div>
