@@ -22,7 +22,7 @@ export function CartView({ onNavigate, headingId }: CartViewProps) {
   if (lines === 0) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-10 text-center">
-        <Bruma pose="explora" className="w-40" />
+        <Bruma still pose="explora" className="w-40" />
         <h2 id={headingId} className="text-3xl">
           Tu nube está vacía
         </h2>

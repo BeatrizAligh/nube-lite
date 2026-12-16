@@ -15,10 +15,11 @@ export function useAddToCart() {
       toast.error('Ya tienes todas las unidades disponibles en tu nube.')
       return false
     }
+    const added = Math.min(quantity, product.stock - (current?.quantity ?? 0))
     launch(product.thumbnail, imageElement)
-    add(product, quantity)
+    add(product, added)
     toast.success('Agregado al carrito', {
-      description: `${quantity} × ${product.title}`,
+      description: `${added} × ${product.title}`,
       action: { label: 'Ver tu nube', onClick: open },
     })
     return true

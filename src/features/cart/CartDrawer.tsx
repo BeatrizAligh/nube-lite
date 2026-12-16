@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
+import { CART_TARGET_ID } from '../../components/FlyLayer'
 import { CartView } from './CartView'
 import { useCartStore } from './cartStore'
 
@@ -54,5 +55,13 @@ export function CartDrawer() {
     close()
   }, [pathname, close])
 
-  return <AnimatePresence>{isOpen ? <Panel onClose={close} /> : null}</AnimatePresence>
+  // Al cerrar, el foco vuelve al botón del carrito (no se pierde en <body>).
+  const closeAndRestoreFocus = () => {
+    close()
+    window.requestAnimationFrame(() => document.getElementById(CART_TARGET_ID)?.focus())
+  }
+
+  return (
+    <AnimatePresence>{isOpen ? <Panel onClose={closeAndRestoreFocus} /> : null}</AnimatePresence>
+  )
 }

@@ -1,7 +1,32 @@
+import { z } from 'zod'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import type { Product } from '../../api/types'
-import { addItem, removeItem, setQuantity, type CartItem } from './cartLogic'
+import { addItem, clampQuantity, removeItem, setQuantity, type CartItem } from './cartLogic'
+
+const storedItem = z.object({
+  id: z.number().int().positive(),
+  title: z.string(),
+  thumbnail: z.string(),
+  price: z.number().nonnegative(),
+  discountPercentage: z.number().min(0).max(100),
+  stock: z.number().int().nonnegative(),
+  quantity: z.number(),
+})
+
+/** Lo guardado en localStorage no es confiable: se valida y se corrige antes de usarlo. */
+export function sanitizeStoredItems(value: unknown): CartItem[] {
+  if (!Array.isArray(value)) return []
+  const seen = new Set<number>()
+  const items: CartItem[] = []
+  for (const raw of value) {
+    const parsed = storedItem.safeParse(raw)
+    if (!parsed.success || seen.has(parsed.data.id) || parsed.data.stock < 1) continue
+    seen.add(parsed.data.id)
+    items.push({ ...parsed.data, quantity: clampQuantity(parsed.data.quantity, parsed.data.stock) })
+  }
+  return items
+}
 
 interface CartState {
   items: CartItem[]
@@ -39,6 +64,10 @@ export const useCartStore = create<CartState>()(
       version: 1,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ items: state.items }),
+      merge: (persisted, current) => ({
+        ...current,
+        items: sanitizeStoredItems((persisted as { items?: unknown } | null)?.items),
+      }),
     },
   ),
 )

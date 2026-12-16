@@ -10,6 +10,7 @@ export function CartButton() {
   const items = useCartStore((state) => state.items)
   const pulse = useCartStore((state) => state.pulse)
   const open = useCartStore((state) => state.open)
+  const panelOpen = useCartStore((state) => state.isOpen)
   const { count } = cartTotals(items)
   const [peek, setPeek] = useState(false)
   const [scope, animate] = useAnimate<HTMLButtonElement>()
@@ -62,7 +63,12 @@ export function CartButton() {
               initial={{ y: 18, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -18, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 22, delay: 0.7 }}
+              transition={{
+                type: 'spring',
+                stiffness: 500,
+                damping: 22,
+                delay: panelOpen || reduce ? 0 : 0.7,
+              }}
             >
               {count}
             </motion.span>
