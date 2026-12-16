@@ -1,14 +1,14 @@
-import { Outlet, ScrollRestoration } from 'react-router-dom'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { Bruma } from '../components/Bruma'
 import { BrumaPeek } from '../components/BrumaPeek'
 import { PageIris } from '../components/PageIris'
 import { ParallaxSky } from '../components/ParallaxSky'
 import { ChatBruma } from '../features/chat/ChatBruma'
+import { DemoPanel } from '../features/demo/DemoPanel'
 import { CloudDivider } from '../components/CloudDivider'
 import { Reveal } from '../components/Reveal'
 import { useSmoothScroll } from './useSmoothScroll'
-import { useSplash } from './useSplash'
 import { FlyLayer } from '../components/FlyLayer'
 import { Header } from '../components/Header'
 import { Isotype } from '../components/Isotype'
@@ -38,6 +38,9 @@ function Footer() {
             <p className="mt-6 text-sm text-[#9aa1bd]">
               Tienda ficticia para una prueba técnica. Productos y precios de DummyJSON.
             </p>
+            <div className="mt-4">
+              <DemoPanel />
+            </div>
           </div>
           <Bruma still pose="saludo" className="mx-auto w-40 md:w-52" />
         </Reveal>
@@ -47,8 +50,8 @@ function Footer() {
 }
 
 export function Layout() {
-  useSplash()
   useSmoothScroll()
+  const { pathname } = useLocation()
   return (
     <div className="flex min-h-dvh flex-col">
       <ParallaxSky />
@@ -67,10 +70,12 @@ export function Layout() {
       <FlyLayer />
       <BrumaPeek />
       <PageIris />
-      <ChatBruma />
+      {/* En carrito y checkout el chat no compite con las acciones de compra. */}
+      {!/^\/(carrito|checkout)/.test(pathname) ? <ChatBruma /> : null}
       <Toaster
         position="top-center"
         offset={96}
+        mobileOffset={{ top: 88, left: 16, right: 16 }}
         toastOptions={{
           classNames: {
             toast:

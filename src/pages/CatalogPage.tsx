@@ -1,6 +1,6 @@
 import type React from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useRef } from 'react'
 import { catalogQuery, categoriesQuery } from '../api/queries'
@@ -143,6 +143,10 @@ export function CatalogPage() {
   const lastPage = useRef(query.page)
   // Solo la paginación desplaza a la grilla; un filtro que vuelve a la página 1 no.
   const fromPagination = useRef(false)
+  // Atajos de revisión: ?simular=carga|error muestra esos estados a demanda.
+  const [searchParams] = useSearchParams()
+  const simular = searchParams.get('simular')
+  const navigate = useNavigate()
   const searchControl = useRef<SearchControl>(null)
   const location = useLocation()
 
@@ -172,7 +176,10 @@ export function CatalogPage() {
     resultsRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
   }, [query.page, reduce])
 
-  const clearFilters = () => update({ q: '', category: '', sort: 'relevancia' })
+  const clearFilters = () => {
+    searchControl.current?.cancel()
+    update({ q: '', category: '', sort: 'relevancia' })
+  }
   const heading = unknownCategory
     ? 'Categoría no encontrada'
     : query.q
@@ -222,15 +229,28 @@ export function CatalogPage() {
               Precios en dólares con el descuento ya aplicado.
             </p>
           </div>
-          <SortPills value={query.sort} onChange={(sort) => update({ sort })} />
+          <SortPills
+            value={query.sort}
+            onChange={(sort) => {
+              const pending = searchControl.current?.takePending() ?? null
+              update(pending === null ? { sort } : { sort, q: pending })
+            }}
+          />
         </Reveal>
 
         {!query.q && !query.category && query.page === 1 ? <FeaturedCard /> : null}
 
         <div className="relative mt-20">
           <Floaties items={GRID_FLOATIES} className="hidden xl:block xl:-inset-x-10" />
-          {isPending ? (
+          {simular === 'carga' || isPending ? (
             <CatalogSkeleton />
+          ) : simular === 'error' ? (
+            <ErrorState
+              title="No pudimos cargar los productos"
+              description="Revisa tu conexión e inténtalo de nuevo. (Estado simulado para la revisión.)"
+              actionLabel="Reintentar"
+              onAction={() => navigate('/productos')}
+            />
           ) : isError && !data ? (
             <ErrorState
               title="No pudimos cargar los productos"
@@ -281,7 +301,8 @@ export function CatalogPage() {
             pages={data.pages}
             onChange={(page) => {
               fromPagination.current = true
-              update({ page }, {})
+              const pending = searchControl.current?.takePending() ?? null
+              update(pending === null ? { page } : { page: 1, q: pending }, {})
             }}
           />
         ) : null}
