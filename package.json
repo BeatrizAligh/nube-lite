@@ -12,7 +12,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "vite preview",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@google/model-viewer": "^4.4.0",
@@ -30,6 +32,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.0",
+    "@storybook/react-vite": "^11.0.7",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
@@ -42,9 +45,11 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
+    "eslint-plugin-storybook": "^11.0.7",
     "globals": "^17.15.0",
     "jsdom": "^29.1.1",
     "prettier": "^3.10.3",
+    "storybook": "^11.0.7",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.0",
     "typescript-eslint": "^8.76.0",
