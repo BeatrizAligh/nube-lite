@@ -52,9 +52,16 @@ export async function request<T>(path: string, options: RequestOptions<T>): Prom
   return parsed.data
 }
 
-const CDN_HOST = 'https://cdn.dummyjson.com'
-
-/** Las imágenes también pasan por una ruta propia (/cdn). */
+/**
+ * Las imágenes también pasan por una ruta propia (/cdn): cualquier URL absoluta de otro
+ * origen se reescribe a /cdn + su ruta, sin nombrar al proveedor en el código.
+ */
 export function publicImage(url: string): string {
-  return url.startsWith(CDN_HOST) ? `/cdn${url.slice(CDN_HOST.length)}` : url
+  try {
+    const parsed = new URL(url, window.location.origin)
+    if (parsed.origin === window.location.origin) return parsed.pathname
+    return `/cdn${parsed.pathname}`
+  } catch {
+    return ''
+  }
 }
