@@ -21,7 +21,7 @@ npm run dev               # http://localhost:5173
 | Comando           | Qué hace                                                                                                           |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `npm run dev`     | Servidor de desarrollo con proxy `/api` y `/cdn`                                                                   |
-| `npm test`        | Pruebas unitarias (Vitest): lógica del carrito y validación del checkout                                           |
+| `npm test`        | Pruebas unitarias (Vitest, 13): lógica del carrito, carrito guardado corrupto y validación del checkout            |
 | `npm run e2e`     | Pruebas E2E (Playwright, usa el Chrome instalado): compra completa, 404, redirecciones y responsive a 360/768/1280 |
 | `npm run lint`    | ESLint (typescript-eslint en modo `strict`, reglas de hooks)                                                       |
 | `npm run format`  | Prettier                                                                                                           |
@@ -90,7 +90,7 @@ Decisiones:
   - `clampQuantity` mantiene la cantidad entre 1 y el stock;
   - `cartTotals` calcula subtotal, ahorro y total;
   - el contador del header está en todas las páginas;
-  - el carrito se persiste en `localStorage`;
+  - el carrito se persiste en `localStorage` y, al leerlo, se valida y corrige (datos corruptos, duplicados, cantidades sobre el stock);
   - se muestra como panel lateral (`<dialog>` nativo, con foco atrapado y cierre con Esc) y también en la página `/carrito`.
 - **Checkout:**
   - redirige al catálogo si el carrito está vacío;
@@ -130,6 +130,7 @@ Decisiones:
 - **Despliegue público** en Vercel: `vercel.json` ya trae rewrites y cabeceras. Falta conectar la cuenta.
 - **Lighthouse ≥ 90:** medir y ajustar. El visor 3D (`three.js`, unos 290 kB gzip) ya se carga diferido, pero se podría mostrar solo la ilustración en conexiones lentas (`navigator.connection`).
 - Comprimir el GLB con Draco o Meshopt (hoy ~1,1 MB) y generar texturas KTX2.
+- Revalidar stock y precio del carrito contra la API al entrar al checkout, y sincronizar el carrito entre pestañas (evento `storage`).
 - Lista de deseos y modo oscuro (bonus no implementados).
 - Storybook para las piezas de marca.
 - Un BFF real (función serverless) que añada rate limiting y firme los pedidos, en lugar del proxy de reescritura.
@@ -158,12 +159,13 @@ Decisiones:
 
 Se usaron asistentes de IA, declarados aquí como pide la prueba. Todo el código fue revisado y se puede explicar y modificar en la revisión.
 
-| Herramienta                                  | Uso                                                                                                                                                                                                                                 |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Claude Code (Claude Opus 5.5, Anthropic)** | Asistente principal. Análisis del enunciado, propuesta de arquitectura, implementación de la app, pruebas, generación del diseño en FigCraft por script, rig y animaciones de Bruma con Blender CLI, este README y la presentación. |
-| **Codex CLI con modelo de imagen**           | Solo en la exploración inicial de diseño (tableros de referencia). No se usó para el código.                                                                                                                                        |
-| **Hunyuan 3D**                               | Modelado base de la mascota Bruma (hecho por la autora).                                                                                                                                                                            |
-| **Suite ArtCraft (FigCraft, PhotoCraft)**    | Prototipo interactivo y recorte de imágenes de producto.                                                                                                                                                                            |
+| Herramienta                                  | Uso                                                                                                                                                                                                                                  |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Claude Code (Claude Opus 5.5, Anthropic)** | Asistente principal. Análisis del enunciado, propuesta de arquitectura, implementación de la app, pruebas, generación del diseño en FigCraft por script, rig y animaciones de Bruma con Blender CLI, este README y la presentación.  |
+| **Agente auditor (Claude, subagente)**       | Auditoría independiente contra el enunciado, más checklists de diseño web y animación. Encontró 3 bloqueantes (alcance de Vitest, foco invisible en tarjetas y carrito guardado corrupto) y 10 puntos importantes: todos corregidos. |
+| **Codex CLI con modelo de imagen**           | Solo en la exploración inicial de diseño (tableros de referencia). No se usó para el código.                                                                                                                                         |
+| **Hunyuan 3D**                               | Modelado base de la mascota Bruma (hecho por la autora).                                                                                                                                                                             |
+| **Suite ArtCraft (FigCraft, PhotoCraft)**    | Prototipo interactivo y recorte de imágenes de producto.                                                                                                                                                                             |
 
 ---
 
