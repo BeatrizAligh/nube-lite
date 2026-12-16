@@ -4,7 +4,7 @@
 
 Mini e-commerce (catálogo, detalle, carrito y checkout simulado) hecho con **React 19 + TypeScript estricto + Vite**, sobre la API pública de [DummyJSON](https://dummyjson.com). Es la prueba técnica de Frontend Semi-Senior, con una marca propia dentro de la ficción: **Nube Lite**, con su mascota **Bruma** en 3D animado.
 
-**Demo en vivo:** _pendiente de despliegue (ver «Pendiente»)._
+**Demo en vivo:** https://nube-lite-tienda.netlify.app (Netlify; `/api` y `/cdn` pasan por el proxy del propio sitio).
 
 ---
 
@@ -49,6 +49,15 @@ docker compose up --build   # http://localhost:8080
 ```
 
 Imagen en dos etapas: Node compila y **nginx** sirve el build. nginx también hace de «backend» falso: reenvía `/api` y `/cdn` al proveedor (los destinos son variables del servidor, nunca llegan al navegador), quita cookies y aplica las mismas cabeceras y CSP que producción.
+
+### Despliegue en Netlify (el de la demo)
+
+```bash
+npm run build:netlify   # dist/ con _redirects (proxy de /api y /cdn) y _headers (CSP y cabeceras)
+npx netlify-cli deploy --prod --no-build --dir dist
+```
+
+También sirve `netlify.toml` si se conecta el repositorio. En el sitio se desactivó la insignia de Netlify, porque inyecta un script en línea que la CSP bloquea (la consola debe quedar limpia).
 
 ### En un hosting por FTP (Apache + PHP)
 
@@ -156,7 +165,7 @@ Decisiones:
 
 ## 5. Pendiente y mejoras con más tiempo
 
-- **Despliegue público** en Vercel: `vercel.json` ya trae rewrites y cabeceras. Falta conectar la cuenta.
+- **Lighthouse** sobre la URL pública y ajustes de rendimiento del visor 3D en móvil.
 - **Lighthouse ≥ 90:** medir y ajustar. El visor 3D (`three.js`, unos 290 kB gzip) ya se carga diferido, pero se podría mostrar solo la ilustración en conexiones lentas (`navigator.connection`).
 - Comprimir el GLB con Draco o Meshopt (hoy ~1,1 MB) y generar texturas KTX2.
 - Revalidar stock y precio del carrito contra la API al entrar al checkout, y sincronizar el carrito entre pestañas (evento `storage`).
