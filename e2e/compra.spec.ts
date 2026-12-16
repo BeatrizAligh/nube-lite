@@ -13,7 +13,9 @@ test('catálogo: 12 productos por página y filtros en la URL', async ({ page })
 test('detalle inexistente muestra 404 con enlace al catálogo', async ({ page }) => {
   await page.goto('/productos/999999')
   await expect(page.getByRole('heading', { name: 'Este producto se fue volando' })).toBeVisible()
-  await page.getByRole('link', { name: 'Ir al catálogo', exact: true }).click()
+  const back = page.getByRole('link', { name: 'Ir al catálogo', exact: true })
+  await back.waitFor()
+  await back.click()
   await expect(page).toHaveURL(/\/productos$/)
 })
 
