@@ -21,7 +21,7 @@ npm run dev               # http://localhost:5173
 | Comando             | Qué hace                                                                                                           |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `npm run dev`       | Servidor de desarrollo con proxy `/api` y `/cdn`                                                                   |
-| `npm test`          | Pruebas unitarias (Vitest, 16): lógica del carrito, datos guardados corruptos, favoritos y validación del checkout |
+| `npm test`          | Pruebas unitarias (Vitest, 18): carrito, datos guardados corruptos, favoritos, búsqueda en español y checkout      |
 | `npm run e2e`       | Pruebas E2E (Playwright, usa el Chrome instalado): compra completa, 404, redirecciones y responsive a 360/768/1280 |
 | `npm run lint`      | ESLint (typescript-eslint en modo `strict`, reglas de hooks)                                                       |
 | `npm run format`    | Prettier                                                                                                           |
@@ -110,7 +110,7 @@ src/
 ├─ features/
 │  ├─ cart/        # cartLogic (puro y probado), store Zustand, panel «Tu nube», vuelo al carrito
 │  ├─ catalog/     # Búsqueda con debounce, burbujas de categoría, orden, paginación, tarjeta, estados
-│  └─ checkout/    # Esquema del formulario (probado) y último pedido (solo en memoria)
+│  └─ checkout/    # Esquema del formulario (probado) y último pedido (resumen en sessionStorage, sin datos personales)
 ├─ components/     # Piezas de marca reutilizables: Header, CartButton, Bruma, Floaties, Stars…
 ├─ pages/          # Una página por ruta
 ├─ lib/            # Formato de precios (US$ 59,00), hooks (debounce, inclinación 3D), categorías
@@ -139,13 +139,13 @@ Decisiones:
   - foco visible, `aria-pressed` en filtros, `aria-live` en contadores y textos alternativos;
   - la tarjeta completa es un enlace sin anidar botones.
 - **Seguridad («backend» simulado y seguro):**
-  - El navegador solo habla con **rutas propias** (`/api`, `/cdn`). El proxy de Vite (en desarrollo) o los rewrites de `vercel.json` (en producción) reenvían al proveedor configurado del lado del servidor.
+  - El navegador solo habla con **rutas propias** (`/api`, `/cdn`). El proxy de Vite (en desarrollo) o las reglas de Netlify en producción (`_redirects`/`netlify.toml`; también hay `vercel.json`, nginx y `proxy.php`) reenvían al proveedor configurado del lado del servidor.
   - No hay credenciales, tokens ni contraseñas en el frontend. Las peticiones van con `credentials: 'omit'` y `referrerPolicy: 'no-referrer'`.
   - Cada respuesta se **valida con Zod**. Los errores que ve el usuario son genéricos y no exponen rutas ni detalles internos.
   - El formulario valida longitudes, bloquea `<` y `>` y normaliza el teléfono. El pedido solo envía `id` y `cantidad`: los datos personales no salen del navegador y no se guardan. No se piden datos de tarjeta.
-  - Cabeceras: CSP estricta, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` y HSTS (en `vercel.json`; en desarrollo y preview, las mismas salvo la CSP y HSTS).
+  - Cabeceras: CSP estricta, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` y HSTS (en producción, vía `_headers`; `npm run preview` aplica también la CSP).
   - No hay source maps en producción.
-  - Límite honesto: en una SPA, cualquier petición se puede ver en las DevTools. Lo que se oculta es el proveedor y cualquier secreto, que nunca llega al cliente.
+  - Límite honesto: en una SPA, cualquier petición se puede ver en las DevTools. Lo que se oculta es la dirección del proveedor en el código del cliente (su nombre sí aparece en los créditos) y cualquier secreto, que nunca llega al cliente. En la demo (Netlify) el proxy solo acepta las rutas de productos, categorías, imágenes y `carts/add`; el resto responde 404.
 
 ---
 
