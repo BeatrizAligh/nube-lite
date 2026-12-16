@@ -41,3 +41,7 @@ export const createdCartSchema = z.object({
   totalProducts: z.number().int(),
   totalQuantity: z.number().int(),
 })
+
+export const categoryCoversSchema = z.object({
+  products: z.array(z.object({ category: z.string(), thumbnail: image })),
+})

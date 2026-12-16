@@ -44,7 +44,8 @@ export function useCatalogParams() {
           apply('pagina', String(page), '1')
           return next
         },
-        { replace: options.replace },
+        // Cambiar un filtro no lleva la página arriba (la paginación sí desplaza a la grilla).
+        { replace: options.replace, preventScrollReset: true },
       )
     },
     [setParams],

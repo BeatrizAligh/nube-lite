@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'motion/react'
-import { categoriesQuery } from '../../api/queries'
+import { categoriesQuery, categoryCoversQuery } from '../../api/queries'
 import { Isotype } from '../../components/Isotype'
 import { CATEGORY_IMAGES, categoryLabel } from '../../lib/categories'
 
@@ -13,6 +13,8 @@ const ROT = [0, 8, -6, 6, -10, 8, -8]
 
 export function CategoryBubbles({ value, onChange }: CategoryBubblesProps) {
   const { data, isError, refetch } = useQuery(categoriesQuery())
+  // Las categorías sin imagen propia usan la miniatura de su primer producto.
+  const { data: covers } = useQuery(categoryCoversQuery())
   const options = [{ slug: '', name: 'Todo' }, ...(data ?? [])]
 
   return (
@@ -32,11 +34,11 @@ export function CategoryBubbles({ value, onChange }: CategoryBubblesProps) {
       <div
         role="group"
         aria-label="Filtrar por categoría"
-        className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pt-6 pb-4 [scrollbar-width:none] sm:-mx-6 sm:gap-7 sm:px-6"
+        className="-mx-4 -mt-4 -mb-8 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pt-12 pb-14 [scrollbar-width:none] sm:-mx-6 sm:gap-7 sm:scroll-px-6 sm:px-6"
       >
         {options.map((category, index) => {
           const selected = category.slug === value
-          const image = CATEGORY_IMAGES[category.slug]
+          const image = CATEGORY_IMAGES[category.slug] ?? covers?.[category.slug]
           const label = category.slug ? categoryLabel(category.slug, category.name) : 'Todo'
           return (
             <motion.button

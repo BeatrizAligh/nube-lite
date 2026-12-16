@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useRef } from 'react'
 import { catalogQuery, categoriesQuery } from '../api/queries'
 import { Bruma } from '../components/Bruma'
+import { Reveal } from '../components/Reveal'
 import { Floaties, type Floaty } from '../components/Floaties'
 import { CatalogSkeleton, EmptyState, ErrorState } from '../features/catalog/CatalogStates'
 import { CategoryBubbles } from '../features/catalog/CategoryBubbles'
@@ -147,10 +148,16 @@ export function CatalogPage() {
       <Hero q={query.q} onSearch={onSearch} />
 
       <section aria-labelledby="categorias-titulo" className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
-        <h2 id="categorias-titulo" className="text-3xl sm:text-[44px]">
-          Explora por categoría
-        </h2>
-        <CategoryBubbles value={query.category} onChange={(category) => update({ category })} />
+        <Reveal>
+          <h2 id="categorias-titulo" className="text-3xl sm:text-[44px]">
+            Explora por categoría
+          </h2>
+          <CategoryBubbles
+            value={query.category}
+            // «Todo» es explorar desde cero: también limpia la búsqueda.
+            onChange={(category) => update(category ? { category } : { category: '', q: '' })}
+          />
+        </Reveal>
       </section>
 
       <section
@@ -158,7 +165,7 @@ export function CatalogPage() {
         aria-labelledby="resultados-titulo"
         className="relative mx-auto max-w-6xl scroll-mt-28 px-4 pt-16 pb-24 sm:px-6"
       >
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <Reveal className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h2 id="resultados-titulo" className="text-3xl sm:text-[44px]">
               {heading}
@@ -169,7 +176,7 @@ export function CatalogPage() {
             </p>
           </div>
           <SortPills value={query.sort} onChange={(sort) => update({ sort })} />
-        </div>
+        </Reveal>
 
         {!query.q && !query.category && query.page === 1 ? <FeaturedCard /> : null}
 

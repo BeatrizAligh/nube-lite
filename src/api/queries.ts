@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
-import { fetchCatalog, fetchCategories, fetchProduct } from './products'
+import { fetchCatalog, fetchCategories, fetchCategoryCovers, fetchProduct } from './products'
 import type { CatalogQuery } from './types'
 
 export const catalogQuery = (query: CatalogQuery) =>
@@ -31,4 +31,11 @@ export const productQuery = (id: number) =>
     queryKey: ['product', id],
     queryFn: ({ signal }) => fetchProduct(id, signal),
     staleTime: 5 * 60_000,
+  })
+
+export const categoryCoversQuery = () =>
+  queryOptions({
+    queryKey: ['category-covers'],
+    queryFn: ({ signal }) => fetchCategoryCovers(signal),
+    staleTime: Infinity,
   })
