@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useRef } from 'react'
 import { catalogQuery, categoriesQuery } from '../api/queries'
 import { Bruma } from '../components/Bruma'
+import { CloudDivider } from '../components/CloudDivider'
 import { Reveal } from '../components/Reveal'
 import { Floaties, type Floaty } from '../components/Floaties'
 import { CatalogSkeleton, EmptyState, ErrorState } from '../features/catalog/CatalogStates'
@@ -124,6 +125,8 @@ export function CatalogPage() {
   }, [data, isPlaceholderData, query.page, update])
   const resultsRef = useRef<HTMLElement>(null)
   const lastPage = useRef(query.page)
+  // Solo la paginación desplaza a la grilla; un filtro que vuelve a la página 1 no.
+  const fromPagination = useRef(false)
 
   const onSearch = useCallback((q: string) => update({ q }, { replace: true }), [update])
 
@@ -131,6 +134,8 @@ export function CatalogPage() {
   useEffect(() => {
     if (lastPage.current === query.page) return
     lastPage.current = query.page
+    if (!fromPagination.current) return
+    fromPagination.current = false
     resultsRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
   }, [query.page, reduce])
 
@@ -147,6 +152,7 @@ export function CatalogPage() {
     <>
       <Hero q={query.q} onSearch={onSearch} />
 
+      <CloudDivider />
       <section aria-labelledby="categorias-titulo" className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
         <Reveal>
           <h2 id="categorias-titulo" className="text-3xl sm:text-[44px]">
@@ -160,6 +166,7 @@ export function CatalogPage() {
         </Reveal>
       </section>
 
+      <CloudDivider />
       <section
         ref={resultsRef}
         aria-labelledby="resultados-titulo"
@@ -232,7 +239,10 @@ export function CatalogPage() {
           <Pagination
             page={query.page}
             pages={data.pages}
-            onChange={(page) => update({ page }, {})}
+            onChange={(page) => {
+              fromPagination.current = true
+              update({ page }, {})
+            }}
           />
         ) : null}
       </section>

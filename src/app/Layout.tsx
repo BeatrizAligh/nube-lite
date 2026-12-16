@@ -1,7 +1,10 @@
 import { Outlet, ScrollRestoration } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { Bruma } from '../components/Bruma'
+import { BrumaPeek } from '../components/BrumaPeek'
+import { CloudDivider } from '../components/CloudDivider'
 import { Reveal } from '../components/Reveal'
+import { useSplash } from './useSplash'
 import { FlyLayer } from '../components/FlyLayer'
 import { Header } from '../components/Header'
 import { Isotype } from '../components/Isotype'
@@ -9,32 +12,38 @@ import { CartDrawer } from '../features/cart/CartDrawer'
 
 function Footer() {
   return (
-    <footer className="relative mt-10 overflow-hidden bg-noche text-white">
-      <Reveal className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:px-6 md:grid-cols-[1fr_auto]">
-        <div>
-          <div className="flex items-center gap-3">
-            <Isotype className="h-8 w-14 text-amarillo" />
-            <span className="font-display text-3xl font-black">Nube Lite</span>
+    <>
+      <div className="mt-10">
+        <CloudDivider tone="oscuro" />
+      </div>
+      <footer className="relative overflow-hidden bg-noche text-white">
+        <Reveal className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:px-6 md:grid-cols-[1fr_auto]">
+          <div>
+            <div className="flex items-center gap-3">
+              <Isotype className="h-8 w-14 text-amarillo" />
+              <span className="font-display text-3xl font-black">Nube Lite</span>
+            </div>
+            <p className="mt-6 font-display text-3xl font-black sm:text-[44px] sm:leading-[1.1]">
+              Comprar se siente más ligero.
+            </p>
+            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-[#c9cee4]">
+              <li>🔒 Sin datos de tarjeta ni contraseñas</li>
+              <li>☁️ Tu carrito se guarda solo en tu navegador</li>
+              <li>✓ Datos de la API validados antes de mostrarse</li>
+            </ul>
+            <p className="mt-6 text-sm text-[#9aa1bd]">
+              Tienda ficticia para una prueba técnica. Productos y precios de DummyJSON.
+            </p>
           </div>
-          <p className="mt-6 font-display text-3xl font-black sm:text-[44px] sm:leading-[1.1]">
-            Comprar se siente más ligero.
-          </p>
-          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-[#c9cee4]">
-            <li>🔒 Sin datos de tarjeta ni contraseñas</li>
-            <li>☁️ Tu carrito se guarda solo en tu navegador</li>
-            <li>✓ Datos de la API validados antes de mostrarse</li>
-          </ul>
-          <p className="mt-6 text-sm text-[#9aa1bd]">
-            Tienda ficticia para una prueba técnica. Productos y precios de DummyJSON.
-          </p>
-        </div>
-        <Bruma still pose="saludo" className="mx-auto w-40 md:w-52" />
-      </Reveal>
-    </footer>
+          <Bruma still pose="saludo" className="mx-auto w-40 md:w-52" />
+        </Reveal>
+      </footer>
+    </>
   )
 }
 
 export function Layout() {
+  useSplash()
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -50,6 +59,7 @@ export function Layout() {
       <Footer />
       <CartDrawer />
       <FlyLayer />
+      <BrumaPeek />
       <Toaster
         position="top-center"
         offset={96}

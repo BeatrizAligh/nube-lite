@@ -1,4 +1,12 @@
-import type { CSSProperties } from 'react'
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from 'motion/react'
+import { useEffect, type CSSProperties } from 'react'
 import { Isotype } from './Isotype'
 
 type Kind = 'destello' | 'punto' | 'aro' | 'nube' | 'mas'
@@ -49,30 +57,66 @@ function Shape({ kind }: { kind: Kind }) {
   }
 }
 
-/** Detalles decorativos que flotan (destellos, nubecitas, puntos). Son solo decoración. */
-export function Floaties({ items, className = '' }: { items: Floaty[]; className?: string }) {
+/** Cada detalle se desplaza con el mouse según su profundidad: efecto de capas. */
+function FloatyItem({
+  item,
+  index,
+  px,
+  py,
+}: {
+  item: Floaty
+  index: number
+  px: MotionValue<number>
+  py: MotionValue<number>
+}) {
+  const depth = (index % 2 === 0 ? 1 : -1) * (8 + (index % 4) * 7)
+  const x = useTransform(px, (v) => v * depth)
+  const y = useTransform(py, (v) => v * depth)
+  const style: CSSProperties = {
+    left: `${item.x}%`,
+    top: `${item.y}%`,
+    width: item.size,
+    height: item.kind === 'nube' ? item.size * 0.6 : item.size,
+  }
+  const animation = item.kind === 'destello' ? 'animate-twinkle' : 'animate-bob'
   return (
-    <div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${className}`}>
-      {items.map((item, index) => {
-        const style: CSSProperties = {
-          left: `${item.x}%`,
-          top: `${item.y}%`,
-          width: item.size,
-          height: item.kind === 'nube' ? item.size * 0.6 : item.size,
+    <motion.span className="absolute" style={{ ...style, x, y }}>
+      <span
+        className={`block size-full ${animation} ${TONES[item.tone ?? 'cobalto']}`}
+        style={{
           animationDelay: `${item.delay ?? (index % 7) * -0.9}s`,
           animationDuration: item.kind === 'destello' ? undefined : `${5 + (index % 5)}s`,
-        }
-        const animation = item.kind === 'destello' ? 'animate-twinkle' : 'animate-bob'
-        return (
-          <span
-            key={index}
-            className={`absolute ${animation} ${TONES[item.tone ?? 'cobalto']}`}
-            style={style}
-          >
-            <Shape kind={item.kind} />
-          </span>
-        )
-      })}
+        }}
+      >
+        <Shape kind={item.kind} />
+      </span>
+    </motion.span>
+  )
+}
+
+/** Detalles decorativos que flotan (destellos, nubecitas, puntos) y siguen al mouse. */
+export function Floaties({ items, className = '' }: { items: Floaty[]; className?: string }) {
+  const reduce = useReducedMotion()
+  const rawX = useMotionValue(0)
+  const rawY = useMotionValue(0)
+  const px = useSpring(rawX, { stiffness: 60, damping: 18 })
+  const py = useSpring(rawY, { stiffness: 60, damping: 18 })
+
+  useEffect(() => {
+    if (reduce) return
+    const onMove = (event: PointerEvent) => {
+      rawX.set((event.clientX / window.innerWidth) * 2 - 1)
+      rawY.set((event.clientY / window.innerHeight) * 2 - 1)
+    }
+    window.addEventListener('pointermove', onMove, { passive: true })
+    return () => window.removeEventListener('pointermove', onMove)
+  }, [reduce, rawX, rawY])
+
+  return (
+    <div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${className}`}>
+      {items.map((item, index) => (
+        <FloatyItem key={index} item={item} index={index} px={px} py={py} />
+      ))}
     </div>
   )
 }
