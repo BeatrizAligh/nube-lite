@@ -6,6 +6,7 @@ import { Bruma } from '../components/Bruma'
 import { Floaties, type Floaty } from '../components/Floaties'
 import { CatalogSkeleton, EmptyState, ErrorState } from '../features/catalog/CatalogStates'
 import { CategoryBubbles } from '../features/catalog/CategoryBubbles'
+import { FeaturedCard } from '../features/catalog/FeaturedCard'
 import { Pagination } from '../features/catalog/Pagination'
 import { ProductCard } from '../features/catalog/ProductCard'
 import { SearchBox } from '../features/catalog/SearchBox'
@@ -170,6 +171,8 @@ export function CatalogPage() {
           <SortPills value={query.sort} onChange={(sort) => update({ sort })} />
         </div>
 
+        {!query.q && !query.category && query.page === 1 ? <FeaturedCard /> : null}
+
         <div className="relative mt-20">
           <Floaties items={GRID_FLOATIES} className="hidden xl:block xl:-inset-x-10" />
           {isPending ? (
@@ -196,7 +199,7 @@ export function CatalogPage() {
             />
           ) : data ? (
             <div
-              className={`grid grid-cols-2 gap-x-4 gap-y-16 transition-opacity duration-300 sm:gap-x-8 sm:gap-y-20 lg:grid-cols-4 ${isPlaceholderData ? 'opacity-50' : ''}`}
+              className={`grid grid-cols-2 gap-x-3 gap-y-12 pt-8 transition-opacity duration-300 sm:gap-x-6 sm:gap-y-16 lg:grid-cols-4 ${isPlaceholderData ? 'opacity-50' : ''}`}
               aria-busy={isPlaceholderData}
             >
               {data.products.map((product, index) => (

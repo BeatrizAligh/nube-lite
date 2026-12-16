@@ -5,12 +5,18 @@ import { Link } from 'react-router-dom'
 import { productQuery } from '../../api/queries'
 import type { Product } from '../../api/types'
 import { Stars } from '../../components/Stars'
+import { categoryLabel } from '../../lib/categories'
+import { POP_CATEGORIES, studioPhoto } from '../../lib/studio'
 import { discountedPrice, formatUsd } from '../../lib/format'
 import { useTilt } from '../../lib/useTilt'
 import { useAddToCart } from '../cart/useAddToCart'
 import { WishButton } from '../wishlist/WishButton'
 
-const TINTS = ['bg-tinte', 'bg-tinte-2'] as const
+/** Escenarios con degradado suave (azul y amarillo de la marca). */
+const STAGES = [
+  'bg-linear-160 from-tinte to-tinte-fuerte',
+  'bg-linear-160 from-tinte-2 to-amarillo/45 dark:to-tinte-fuerte',
+] as const
 /** Formas de la marca que acompañan a cada producto (rotan por posición). */
 function CardShape({ variant }: { variant: number }) {
   const common =
@@ -56,105 +62,129 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
   const price = discountedPrice(product.price, product.discountPercentage)
   const discount = Math.round(product.discountPercentage)
   const out = product.stock < 1
+  const photo = studioPhoto(product.id)
+  // Sale de la tarjeta solo si su silueta lo permite (y no hay foto de estudio).
+  const pops = !photo && POP_CATEGORIES.has(product.category)
   const prefetch = () => void queryClient.prefetchQuery(productQuery(product.id))
+
+  const plus = (
+    <motion.button
+      type="button"
+      disabled={out}
+      onClick={() => addToCart(product, 1, imageRef.current)}
+      aria-label={out ? `${product.title} agotado` : `Agregar ${product.title} al carrito`}
+      className="relative z-10 grid size-9 shrink-0 place-items-center rounded-full bg-cobalto text-white shadow-[0_10px_20px_rgba(36,71,238,0.35)] transition-colors hover:bg-cobalto-hondo disabled:bg-gris-claro sm:size-12"
+      whileHover={{ scale: 1.1, rotate: 90 }}
+      whileTap={{ scale: 0.8 }}
+      transition={{ type: 'spring', stiffness: 400, damping: 12 }}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        className="size-5 sm:size-6"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </motion.button>
+  )
 
   return (
     <motion.article
-      className="group relative"
+      className="group relative h-full"
       initial={{ opacity: 0, y: 28 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: 'spring', stiffness: 260, damping: 24, delay: (index % 12) * 0.04 }}
       onPointerEnter={prefetch}
       onFocus={prefetch}
     >
+      {/* Tarjeta contenida: foto en su escenario arriba, datos y acción abajo. */}
       <motion.div
-        className={`relative aspect-square rounded-[40px] ${TINTS[(index + Math.floor(index / 4)) % 2]} transition-[background-color,box-shadow] duration-300 group-hover:bg-tinte-fuerte group-hover:shadow-[0_24px_40px_rgba(36,71,238,0.22)]`}
+        className="relative flex h-full flex-col rounded-[30px] bg-superficie p-2 shadow-[0_16px_36px_rgba(16,26,56,0.08)] ring-1 ring-linea transition-shadow duration-300 group-hover:shadow-[0_26px_50px_rgba(36,71,238,0.18)] sm:p-2.5"
         style={tilt.style}
         onPointerMove={tilt.onPointerMove}
         onPointerLeave={tilt.onPointerLeave}
-        whileHover={{ y: -10 }}
+        whileHover={{ y: -8 }}
         transition={{ type: 'spring', stiffness: 300, damping: 18 }}
       >
-        {/* Escenario: luz interior, halo, podio y sombra de contacto para dar volumen. */}
-        <span
-          className="absolute inset-0 rounded-[40px] shadow-[inset_0_2px_0_rgba(255,255,255,0.55),inset_0_-24px_40px_rgba(16,26,56,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),inset_0_-24px_40px_rgba(0,0,0,0.18)]"
-          aria-hidden="true"
-        />
-        <span
-          className="absolute top-[12%] left-1/2 size-[66%] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_50%_40%,var(--color-superficie)_0%,transparent_68%)] opacity-90"
-          aria-hidden="true"
-        />
-        <CardShape variant={index % 3} />
-        <span
-          className="absolute bottom-[13%] left-1/2 h-[17%] w-[70%] -translate-x-1/2 rounded-[50%] bg-[linear-gradient(180deg,var(--color-superficie)_0%,var(--color-tinte-fuerte)_100%)] shadow-[0_14px_22px_rgba(16,26,56,0.14),inset_0_-5px_10px_rgba(16,26,56,0.08)]"
-          aria-hidden="true"
-        />
-        <span
-          className="absolute bottom-[19%] left-1/2 h-[6%] w-[50%] -translate-x-1/2 rounded-[50%] bg-[rgba(10,16,40,0.26)] blur-[7px] transition-[opacity,transform] duration-500 group-hover:scale-x-75 group-hover:opacity-50"
-          aria-hidden="true"
-        />
-        <img
-          ref={imageRef}
-          src={product.thumbnail}
-          alt={product.title}
-          loading="lazy"
-          width={300}
-          height={300}
-          className="absolute bottom-[11%] left-1/2 aspect-square w-[80%] -translate-x-1/2 object-contain object-bottom drop-shadow-[0_12px_14px_rgba(16,26,56,0.2)] transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-translate-y-4 group-hover:scale-[1.05]"
-        />
-        {discount > 0 ? (
-          <span className="absolute top-4 left-4 rounded-full bg-amarillo text-noche px-3 py-1 text-[15px] font-bold">
-            −{discount}%
-          </span>
-        ) : null}
-        <WishButton
-          product={product}
-          className="absolute right-3 bottom-3 opacity-100 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100 sm:aria-pressed:opacity-100"
-        />
-      </motion.div>
-      <div className="mt-5 grid grid-cols-1 items-end gap-x-3 px-1 sm:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="min-w-0">
-          <h3 className="line-clamp-2 min-h-12 font-sans text-lg leading-6 font-semibold">
+        <div
+          className={`relative aspect-[10/9] rounded-[24px] ${photo ? 'overflow-hidden' : ''} ${STAGES[(index + Math.floor(index / 4)) % 2]} shadow-[inset_0_2px_0_rgba(255,255,255,0.6),inset_0_-20px_34px_rgba(16,26,56,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]`}
+        >
+          {photo ? (
+            // Foto de estudio: ocupa todo el escenario.
+            <img
+              ref={imageRef}
+              src={photo}
+              alt={product.title}
+              loading="lazy"
+              width={600}
+              height={600}
+              className="absolute inset-0 size-full rounded-[24px] object-cover transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.06]"
+            />
+          ) : (
+            <>
+              <span
+                className="absolute top-[8%] left-1/2 size-[70%] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_50%_45%,var(--color-superficie)_0%,transparent_70%)] opacity-80"
+                aria-hidden="true"
+              />
+              <CardShape variant={index % 3} />
+              <span
+                className="absolute bottom-[9%] left-1/2 h-[7%] w-[52%] -translate-x-1/2 rounded-[50%] bg-[rgba(10,16,40,0.24)] blur-[8px] transition-[opacity,transform] duration-500 group-hover:scale-x-75 group-hover:opacity-50"
+                aria-hidden="true"
+              />
+              <img
+                ref={imageRef}
+                src={product.thumbnail}
+                alt={product.title}
+                loading="lazy"
+                width={300}
+                height={300}
+                className={`absolute left-1/2 aspect-square -translate-x-1/2 object-contain object-bottom drop-shadow-[0_14px_14px_rgba(16,26,56,0.22)] transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-translate-y-3 group-hover:scale-[1.06] ${
+                  pops ? 'bottom-[5%] w-[106%]' : 'bottom-[8%] w-[80%]'
+                }`}
+              />
+            </>
+          )}
+          {discount > 0 ? (
+            <span className="absolute top-2.5 left-2.5 rounded-full bg-amarillo px-2.5 py-0.5 text-[13px] font-bold text-noche sm:top-3 sm:left-3 sm:text-sm">
+              −{discount}%
+            </span>
+          ) : null}
+          <WishButton product={product} className="absolute top-2 right-2 !size-9 sm:!size-10" />
+        </div>
+
+        <div className="flex flex-1 flex-col px-1.5 pt-3 pb-1 sm:px-2 sm:pt-4">
+          <h3 className="line-clamp-2 min-h-10 text-[15px] leading-5 font-bold sm:min-h-11 sm:text-[17px] sm:leading-[22px]">
             <Link
               to={`/productos/${product.id}`}
-              className="rounded-md after:absolute after:inset-0 after:rounded-[40px] after:content-[''] focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-4 focus-visible:after:outline-cobalto"
+              className="rounded-md after:absolute after:inset-0 after:rounded-[30px] after:content-[''] focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-4 focus-visible:after:outline-cobalto"
             >
               {product.title}
             </Link>
           </h3>
-          <Stars rating={product.rating} className="mt-1.5" />
-          <p className="mt-1.5 font-display text-xl leading-7 font-black whitespace-nowrap tabular-nums sm:text-[26px] sm:leading-8">
-            {formatUsd(price)}
+          <p className="mt-0.5 truncate text-[13px] text-gris sm:text-sm">
+            {product.brand ?? categoryLabel(product.category)}
           </p>
-          {discount > 0 ? (
-            <p className="text-sm text-gris-claro line-through tabular-nums">
-              <span className="sr-only">Antes </span>
-              {formatUsd(product.price)}
+          <Stars rating={product.rating} size={12} className="mt-1.5 text-[13px]" />
+          {/* Móvil: precio en su propia fila para que siempre quepa; escritorio: acción a la derecha. */}
+          <div className="mt-auto grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-2 pt-3">
+            <p className="col-span-2 font-display text-base leading-6 font-black whitespace-nowrap tabular-nums min-[380px]:text-lg sm:col-span-1 sm:text-[22px] sm:leading-7">
+              {formatUsd(price)}
             </p>
-          ) : null}
+            {discount > 0 ? (
+              <p className="col-start-1 row-start-2 self-center text-xs text-gris-claro line-through tabular-nums sm:self-start sm:text-[13px]">
+                <span className="sr-only">Antes </span>
+                {formatUsd(product.price)}
+              </p>
+            ) : null}
+            <div className="col-start-2 row-start-2 sm:row-span-2 sm:row-start-1 sm:self-center">
+              {plus}
+            </div>
+          </div>
         </div>
-        <motion.button
-          type="button"
-          disabled={out}
-          onClick={() => addToCart(product, 1, imageRef.current)}
-          aria-label={out ? `${product.title} agotado` : `Agregar ${product.title} al carrito`}
-          className="absolute top-3 right-3 z-10 grid size-11 shrink-0 place-items-center sm:relative sm:top-auto sm:right-auto sm:size-14 rounded-full bg-cobalto text-white shadow-[0_10px_20px_rgba(36,71,238,0.35)] transition-colors hover:bg-cobalto-hondo disabled:bg-gris-claro"
-          whileHover={{ scale: 1.1, rotate: 90 }}
-          whileTap={{ scale: 0.8 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 12 }}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            className="size-6"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-        </motion.button>
-      </div>
+      </motion.div>
     </motion.article>
   )
 }

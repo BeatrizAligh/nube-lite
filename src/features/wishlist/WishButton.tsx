@@ -30,7 +30,7 @@ export function WishButton({ product, className = '', size = 'md' }: WishButtonP
           description: product.title,
         })
       }}
-      className={`relative z-10 grid ${dimension} shrink-0 place-items-center rounded-full bg-superficie/90 shadow-[0_10px_22px_rgba(16,26,56,0.14)] backdrop-blur transition-colors hover:bg-superficie ${className}`}
+      className={`z-10 grid ${dimension} shrink-0 place-items-center rounded-full bg-superficie/90 shadow-[0_10px_22px_rgba(16,26,56,0.14)] backdrop-blur transition-colors hover:bg-superficie ${className}`}
     >
       <motion.svg
         key={wished ? 'on' : 'off'}

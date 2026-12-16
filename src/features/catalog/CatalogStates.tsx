@@ -6,11 +6,15 @@ export function CatalogSkeleton() {
     <div
       role="status"
       aria-label="Cargando productos"
-      className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-8 lg:grid-cols-4"
+      className="grid grid-cols-2 gap-x-3 gap-y-8 pt-4 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4"
     >
       {Array.from({ length: 8 }, (_, index) => (
-        <div key={index} aria-hidden="true">
-          <div className="relative aspect-square overflow-hidden rounded-[40px] bg-hueso">
+        <div
+          key={index}
+          aria-hidden="true"
+          className="rounded-[30px] bg-superficie p-2 pb-4 ring-1 ring-linea sm:p-2.5"
+        >
+          <div className="relative aspect-[10/9] overflow-hidden rounded-[24px] bg-hueso">
             <span className="absolute inset-y-0 w-1/3 animate-shimmer bg-gradient-to-r from-transparent via-white/70 to-transparent" />
           </div>
           <div className="mt-5 h-4 w-3/4 rounded-full bg-hueso" />

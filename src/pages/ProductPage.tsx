@@ -10,6 +10,7 @@ import { Stars } from '../components/Stars'
 import { ErrorState } from '../features/catalog/CatalogStates'
 import { useCartStore } from '../features/cart/cartStore'
 import { useAddToCart } from '../features/cart/useAddToCart'
+import { studioPhoto } from '../lib/studio'
 import { WishButton } from '../features/wishlist/WishButton'
 import { categoryLabel } from '../lib/categories'
 import { discountedPrice, formatDate, formatUsd } from '../lib/format'
@@ -101,8 +102,12 @@ function ProductDetail({ id }: { id: string | undefined }) {
     )
   }
 
-  const gallery = product.images.length > 0 ? product.images : [product.thumbnail]
+  // La foto de estudio, si existe, encabeza la galería.
+  const photo = studioPhoto(product.id)
+  const apiImages = product.images.length > 0 ? product.images : [product.thumbnail]
+  const gallery = photo ? [photo, ...apiImages] : apiImages
   const mainImage = gallery[selected] ?? product.thumbnail
+  const isPhoto = mainImage === photo
   const price = discountedPrice(product.price, product.discountPercentage)
   const discount = Math.round(product.discountPercentage)
   const reviews = product.reviews ?? []
@@ -139,7 +144,11 @@ function ProductDetail({ id }: { id: string | undefined }) {
                   key={mainImage}
                   src={mainImage}
                   alt={`${product.title}, imagen ${selected + 1} de ${gallery.length}`}
-                  className="absolute inset-[2%] size-[96%] object-contain drop-shadow-[0_28px_30px_rgba(16,26,56,0.2)]"
+                  className={
+                    isPhoto
+                      ? 'absolute inset-[7%] size-[86%] rounded-[44px] object-cover shadow-[0_34px_60px_rgba(16,26,56,0.28)] ring-8 ring-superficie'
+                      : 'absolute inset-[2%] size-[96%] object-contain drop-shadow-[0_28px_30px_rgba(16,26,56,0.2)]'
+                  }
                   initial={{ opacity: 0, scale: 0.85, rotate: -8, y: 20 }}
                   animate={{ opacity: 1, scale: 1, rotate: -3, y: 0 }}
                   exit={{ opacity: 0, scale: 0.9, rotate: 6, y: -10 }}
@@ -168,7 +177,11 @@ function ProductDetail({ id }: { id: string | undefined }) {
                       src={src}
                       alt=""
                       loading="lazy"
-                      className="absolute -top-2 left-1 size-[90%] object-contain"
+                      className={
+                        src === photo
+                          ? 'absolute inset-1 size-[calc(100%-8px)] rounded-[20px] object-cover'
+                          : 'absolute -top-2 left-1 size-[90%] object-contain'
+                      }
                     />
                   </button>
                 </li>
