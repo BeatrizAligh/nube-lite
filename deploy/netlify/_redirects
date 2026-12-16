@@ -1,0 +1,3 @@
+/api/*  https://dummyjson.com/:splat  200!
+/cdn/*  https://cdn.dummyjson.com/:splat  200!
+/*      /index.html  200
