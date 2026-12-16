@@ -22,7 +22,13 @@ export function CartView({ onNavigate, headingId }: CartViewProps) {
   if (lines === 0) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-10 text-center">
-        <Bruma still pose="explora" className="w-40" />
+        <motion.div
+          initial={{ scale: 0.6, rotate: -10, opacity: 0 }}
+          animate={{ scale: 1, rotate: 0, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 12 }}
+        >
+          <Bruma still pose="explora" className="w-40" />
+        </motion.div>
         <h2 id={headingId} className="text-3xl">
           Tu nube está vacía
         </h2>
@@ -52,22 +58,29 @@ export function CartView({ onNavigate, headingId }: CartViewProps) {
         </p>
       </div>
       <ul className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-4 sm:px-8">
-        <AnimatePresence initial={false}>
-          {items.map((item) => (
+        <AnimatePresence>
+          {items.map((item, index) => (
             <motion.li
               key={item.id}
               layout
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, x: 80, transition: { duration: 0.25 } }}
+              initial={{ opacity: 0, x: 70, rotate: 4, scale: 0.94 }}
+              animate={{ opacity: 1, x: 0, rotate: 0, scale: 1 }}
+              exit={{ opacity: 0, x: -140, rotate: -8, scale: 0.9, transition: { duration: 0.28 } }}
+              transition={{ type: 'spring', stiffness: 280, damping: 18, delay: index * 0.06 }}
               className="grid grid-cols-[84px_1fr_auto] items-start gap-x-4"
             >
               <div className="relative size-[84px] rounded-[26px] bg-tinte">
-                <img
+                {/* Rebota cada vez que cambia la cantidad */}
+                <motion.img
+                  key={item.quantity}
                   src={item.thumbnail}
                   alt=""
-                  className="absolute -top-3 left-0 size-[90px] -rotate-6 object-contain drop-shadow-[0_10px_10px_rgba(16,26,56,0.15)]"
+                  className="absolute -top-3 left-0 size-[90px] object-contain drop-shadow-[0_10px_10px_rgba(16,26,56,0.15)]"
                   loading="lazy"
+                  initial={{ scale: 1.25, rotate: -16, y: -6 }}
+                  animate={{ scale: 1, rotate: -6, y: 0 }}
+                  whileHover={{ rotate: 4, scale: 1.08 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 12 }}
                 />
               </div>
               <div className="min-w-0">
@@ -89,9 +102,15 @@ export function CartView({ onNavigate, headingId }: CartViewProps) {
                   </button>
                 </div>
               </div>
-              <p className="font-display text-lg font-black tabular-nums">
+              <motion.p
+                key={lineSubtotal(item)}
+                className="font-display text-lg font-black tabular-nums"
+                initial={{ scale: 1.25, y: -4 }}
+                animate={{ scale: 1, y: 0 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 14 }}
+              >
                 {formatUsd(lineSubtotal(item))}
-              </p>
+              </motion.p>
             </motion.li>
           ))}
         </AnimatePresence>
@@ -104,15 +123,24 @@ export function CartView({ onNavigate, headingId }: CartViewProps) {
           </div>
           <div className="flex justify-between rounded-2xl bg-amarillo text-noche px-4 py-3 font-semibold">
             <dt>Ahorro por descuentos</dt>
-            <dd className="font-bold tabular-nums">−{formatUsd(totals.savings)}</dd>
+            <motion.dd
+              key={totals.savings}
+              className="font-bold tabular-nums"
+              initial={{ scale: 1.2 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 14 }}
+            >
+              −{formatUsd(totals.savings)}
+            </motion.dd>
           </div>
           <div className="flex items-baseline justify-between pt-1">
             <dt className="font-display text-xl font-black">Total</dt>
             <dd className="font-display text-3xl font-black tabular-nums">
               <motion.span
                 key={totals.total}
-                initial={{ scale: 1.12 }}
-                animate={{ scale: 1 }}
+                initial={{ scale: 1.25, rotate: -3 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 11 }}
                 className="inline-block"
               >
                 {formatUsd(totals.total)}
@@ -120,13 +148,23 @@ export function CartView({ onNavigate, headingId }: CartViewProps) {
             </dd>
           </div>
         </dl>
-        <Link
-          to="/checkout"
-          onClick={onNavigate}
-          className="flex h-16 items-center justify-center rounded-full bg-cobalto text-lg font-semibold text-white shadow-[0_12px_26px_rgba(36,71,238,0.35)] transition-transform hover:-translate-y-0.5 active:scale-[0.97]"
-        >
-          Ir a pagar
-        </Link>
+        <motion.div whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: 0.96 }}>
+          <Link
+            to="/checkout"
+            onClick={onNavigate}
+            className="relative flex h-16 items-center justify-center overflow-hidden rounded-full bg-cobalto text-lg font-semibold text-white shadow-[0_12px_26px_rgba(36,71,238,0.35)]"
+          >
+            {/* Destello que recorre el botón al abrir el carrito */}
+            <motion.span
+              aria-hidden="true"
+              className="absolute inset-y-0 w-1/3 -skew-x-12 bg-white/25"
+              initial={{ left: '-40%' }}
+              animate={{ left: '140%' }}
+              transition={{ duration: 0.9, delay: 0.5, ease: 'easeInOut' }}
+            />
+            <span className="relative">Ir a pagar</span>
+          </Link>
+        </motion.div>
       </div>
     </div>
   )

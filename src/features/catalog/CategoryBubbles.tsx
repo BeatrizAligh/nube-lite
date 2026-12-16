@@ -19,22 +19,97 @@ export function CategoryBubbles({ value, onChange }: CategoryBubblesProps) {
   const options = [{ slug: '', name: 'Todo' }, ...(data ?? [])]
   const railRef = useRef<HTMLDivElement>(null)
 
-  // La rueda del mouse mueve el carrusel de lado; en los extremos vuelve a mover la página.
+  // Carrusel con deslizamiento suave: la rueda y el arrastre con el mouse mueven un
+  // objetivo y el desplazamiento lo alcanza con inercia. En los extremos, la rueda mueve la página.
   useEffect(() => {
     const rail = railRef.current
     if (!rail) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let target = rail.scrollLeft
+    let frame = 0
+    const max = () => rail.scrollWidth - rail.clientWidth
+    const clamp = (value: number) => Math.max(0, Math.min(max(), value))
+    const tick = () => {
+      const diff = target - rail.scrollLeft
+      if (Math.abs(diff) < 0.5 || reduce) {
+        rail.scrollLeft = target
+        frame = 0
+        return
+      }
+      rail.scrollLeft += diff * 0.14
+      frame = requestAnimationFrame(tick)
+    }
+    const glide = () => {
+      if (!frame) frame = requestAnimationFrame(tick)
+    }
+
     const onWheel = (event: WheelEvent) => {
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
-      const max = rail.scrollWidth - rail.clientWidth
-      if (max <= 0) return
-      const atStart = rail.scrollLeft <= 0 && event.deltaY < 0
-      const atEnd = rail.scrollLeft >= max - 1 && event.deltaY > 0
+      if (max() <= 0) return
+      const atStart = target <= 0 && event.deltaY < 0
+      const atEnd = target >= max() - 1 && event.deltaY > 0
       if (atStart || atEnd) return
       event.preventDefault()
-      rail.scrollBy({ left: event.deltaY, behavior: 'auto' })
+      target = clamp(target + event.deltaY * 1.4)
+      glide()
     }
+
+    // Arrastre con el mouse (en táctil ya existe el deslizamiento nativo).
+    let dragging = false
+    let moved = 0
+    let startX = 0
+    let startTarget = 0
+    let lastX = 0
+    let velocity = 0
+    const onDown = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return
+      dragging = true
+      moved = 0
+      startX = lastX = event.clientX
+      startTarget = target = rail.scrollLeft
+      velocity = 0
+    }
+    const onMove = (event: PointerEvent) => {
+      if (!dragging) return
+      moved = Math.max(moved, Math.abs(event.clientX - startX))
+      velocity = event.clientX - lastX
+      lastX = event.clientX
+      target = clamp(startTarget - (event.clientX - startX))
+      glide()
+    }
+    const onUp = () => {
+      if (!dragging) return
+      dragging = false
+      target = clamp(target - velocity * 12) // inercia al soltar
+      glide()
+    }
+    // Si fue un arrastre, el clic al soltar no selecciona una categoría.
+    const onClick = (event: MouseEvent) => {
+      if (moved > 6) {
+        event.preventDefault()
+        event.stopPropagation()
+        moved = 0
+      }
+    }
+    const sync = () => {
+      if (!frame && !dragging) target = rail.scrollLeft
+    }
+
     rail.addEventListener('wheel', onWheel, { passive: false })
-    return () => rail.removeEventListener('wheel', onWheel)
+    rail.addEventListener('pointerdown', onDown)
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    rail.addEventListener('click', onClick, true)
+    rail.addEventListener('scroll', sync, { passive: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      rail.removeEventListener('wheel', onWheel)
+      rail.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      rail.removeEventListener('click', onClick, true)
+      rail.removeEventListener('scroll', sync)
+    }
   }, [])
 
   return (
@@ -56,7 +131,7 @@ export function CategoryBubbles({ value, onChange }: CategoryBubblesProps) {
         data-lenis-prevent
         role="group"
         aria-label="Filtrar por categoría"
-        className="-mx-4 -mt-4 -mb-8 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pt-12 pb-14 [scrollbar-width:none] sm:-mx-6 sm:gap-7 sm:scroll-px-6 sm:px-6"
+        className="-mx-4 -mt-4 -mb-8 flex cursor-grab scroll-px-4 gap-4 select-none active:cursor-grabbing overflow-x-auto px-4 pt-12 pb-14 [scrollbar-width:none] sm:-mx-6 sm:gap-7 sm:scroll-px-6 sm:px-6"
       >
         {options.map((category, index) => {
           const selected = category.slug === value
@@ -68,7 +143,7 @@ export function CategoryBubbles({ value, onChange }: CategoryBubblesProps) {
               type="button"
               aria-pressed={selected}
               onClick={() => onChange(category.slug)}
-              className="group flex w-[88px] shrink-0 snap-start flex-col items-center gap-3 rounded-3xl sm:w-[120px]"
+              className="group flex w-[88px] shrink-0 flex-col items-center gap-3 rounded-3xl sm:w-[120px]"
               whileTap={{ scale: 0.92 }}
             >
               <motion.span
@@ -83,6 +158,7 @@ export function CategoryBubbles({ value, onChange }: CategoryBubblesProps) {
                   <img
                     src={image}
                     alt=""
+                    draggable={false}
                     className="absolute -top-[6%] left-[2%] w-[96%] object-contain drop-shadow-[0_10px_10px_rgba(16,26,56,0.15)] transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-translate-y-2 group-hover:scale-110"
                     style={{ rotate: `${ROT[index % ROT.length] ?? 0}deg` }}
                   />

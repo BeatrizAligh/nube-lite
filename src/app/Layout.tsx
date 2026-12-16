@@ -2,6 +2,7 @@ import { Outlet, ScrollRestoration } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { Bruma } from '../components/Bruma'
 import { BrumaPeek } from '../components/BrumaPeek'
+import { PageIris } from '../components/PageIris'
 import { ParallaxSky } from '../components/ParallaxSky'
 import { ChatBruma } from '../features/chat/ChatBruma'
 import { CloudDivider } from '../components/CloudDivider'
@@ -65,6 +66,7 @@ export function Layout() {
       <CartDrawer />
       <FlyLayer />
       <BrumaPeek />
+      <PageIris />
       <ChatBruma />
       <Toaster
         position="top-center"

@@ -61,8 +61,6 @@ export function SkyScene() {
   const { scrollY } = useScroll()
   const fondo = useLayer(scrollY, 60, reduce)
   const medio = useLayer(scrollY, 140, reduce)
-  const frente = useLayer(scrollY, -120, reduce)
-  const cierre = useLayer(scrollY, -200, reduce)
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -110,15 +108,6 @@ export function SkyScene() {
         </div>
       </motion.div>
 
-      {/* Bancos al frente: suben más rápido; la base sólida evita que se vea un borde. */}
-      <motion.div className="absolute inset-x-0 bottom-[-406px]" style={{ y: frente }}>
-        <CloudBank className="block h-28 w-full text-[#b8c4fa] opacity-70 sm:h-36 dark:text-[#9aa8f0] dark:opacity-60" />
-        <div className="-mt-px h-[400px] bg-[#b8c4fa] opacity-70 dark:bg-[#9aa8f0] dark:opacity-60" />
-      </motion.div>
-      <motion.div className="absolute inset-x-0 bottom-[-414px]" style={{ y: cierre }}>
-        <CloudBank className="block h-28 w-full text-blanco sm:h-36" />
-        <div className="-mt-px h-[400px] bg-blanco" />
-      </motion.div>
       <Grain />
     </div>
   )
