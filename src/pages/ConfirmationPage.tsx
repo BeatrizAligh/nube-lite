@@ -51,6 +51,7 @@ function Confetti() {
 
 export function ConfirmationPage() {
   const order = useOrderStore((state) => state.last)
+  const firstName = useOrderStore((state) => state.firstName)
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
@@ -81,7 +82,7 @@ export function ConfirmationPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25, type: 'spring', stiffness: 160, damping: 16 }}
           >
-            ¡Pedido confirmado{order.firstName ? `, ${order.firstName}` : ''}!
+            ¡Pedido confirmado{firstName ? `, ${firstName}` : ''}!
           </motion.h1>
           <p className="mt-5 font-display text-3xl font-black text-amarillo">Pedido #{order.id}</p>
           <p className="mt-3 text-lg text-[#c9cee4]">Te avisaremos cuando esté en camino.</p>
@@ -94,6 +95,23 @@ export function ConfirmationPage() {
             </li>
             <li className="rounded-full bg-white/10 px-4 py-2 text-[15px] font-semibold">
               {order.payment}
+            </li>
+          </ul>
+          <ul
+            className="mt-6 max-w-md space-y-2 rounded-[24px] bg-white/5 p-5 text-[15px]"
+            aria-label="Resumen del pedido"
+          >
+            {order.lines.map((line) => (
+              <li key={line.id} className="flex justify-between gap-4">
+                <span className="min-w-0 truncate">
+                  {line.quantity} × {line.title}
+                </span>
+                <span className="font-semibold tabular-nums">{formatUsd(line.subtotal)}</span>
+              </li>
+            ))}
+            <li className="flex justify-between gap-4 border-t border-white/15 pt-2 text-amarillo">
+              <span>Ahorraste</span>
+              <span className="font-bold tabular-nums">{formatUsd(order.savings)}</span>
             </li>
           </ul>
           <div className="mt-9 flex flex-wrap items-center gap-5">

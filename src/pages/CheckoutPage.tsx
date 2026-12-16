@@ -95,13 +95,22 @@ export function CheckoutPage() {
     if (order.isPending) return
     order.mutate(undefined, {
       onSuccess: (cart) => {
-        saveOrder({
-          id: cart.id,
-          units: totals.count,
-          total: totals.total,
-          payment: PAYMENT_METHODS.find((method) => method.value === data.pago)?.label ?? '',
-          firstName: data.nombre.split(' ')[0] ?? '',
-        })
+        saveOrder(
+          {
+            id: cart.id,
+            units: totals.count,
+            total: totals.total,
+            savings: totals.savings,
+            payment: PAYMENT_METHODS.find((method) => method.value === data.pago)?.label ?? '',
+            lines: items.map((item) => ({
+              id: item.id,
+              title: item.title,
+              quantity: item.quantity,
+              subtotal: lineSubtotal(item),
+            })),
+          },
+          data.nombre.split(' ')[0] ?? '',
+        )
         clear()
         navigate('/checkout/confirmacion', { replace: true })
       },
@@ -115,7 +124,7 @@ export function CheckoutPage() {
         <p className="mt-2 text-lg text-gris">
           Revisa tus datos y elige cómo pagar. Tardas menos de un minuto.
         </p>
-        <Bruma pose="explora" className="absolute -top-8 right-0 hidden w-36 lg:block" />
+        <Bruma still pose="explora" className="absolute -top-8 right-0 hidden w-36 lg:block" />
       </div>
 
       <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1fr_400px]">
@@ -209,7 +218,7 @@ export function CheckoutPage() {
                 return (
                   <label
                     key={method.value}
-                    className={`relative cursor-pointer rounded-[24px] border-2 p-5 transition-all has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-cobalto ${checked ? 'border-cobalto bg-[#f1f4ff] shadow-[0_10px_24px_rgba(36,71,238,0.15)]' : 'border-linea hover:-translate-y-0.5 hover:border-[#c9d2f5]'}`}
+                    className={`relative cursor-pointer rounded-[24px] border-2 p-5 transition-[transform,background-color,border-color,box-shadow,color] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-cobalto ${checked ? 'border-cobalto bg-[#f1f4ff] shadow-[0_10px_24px_rgba(36,71,238,0.15)]' : 'border-linea hover:-translate-y-0.5 hover:border-[#c9d2f5]'}`}
                   >
                     <input
                       type="radio"

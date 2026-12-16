@@ -13,6 +13,8 @@ interface BrumaProps {
   /** Si es true, Bruma flota suavemente. */
   float?: boolean
   decorative?: boolean
+  /** Fuerza la ilustración (sin cargar el visor 3D) en lugares secundarios. */
+  still?: boolean
 }
 
 /**
@@ -25,6 +27,7 @@ export function Bruma({
   style,
   float = true,
   decorative = true,
+  still = false,
 }: BrumaProps) {
   const fallback = (
     <img
@@ -42,7 +45,7 @@ export function Bruma({
       whileHover={{ scale: 1.06, rotate: -4 }}
       transition={{ type: 'spring', stiffness: 300, damping: 14 }}
     >
-      {MODEL_URL ? (
+      {MODEL_URL && !still ? (
         <Suspense fallback={fallback}>
           <BrumaModel src={MODEL_URL} pose={pose} />
         </Suspense>

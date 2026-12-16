@@ -8,6 +8,7 @@ import { Floaties, type Floaty } from '../components/Floaties'
 import { QuantityStepper } from '../components/QuantityStepper'
 import { Stars } from '../components/Stars'
 import { ErrorState } from '../features/catalog/CatalogStates'
+import { useCartStore } from '../features/cart/cartStore'
 import { useAddToCart } from '../features/cart/useAddToCart'
 import { categoryLabel } from '../lib/categories'
 import { discountedPrice, formatDate, formatUsd } from '../lib/format'
@@ -68,6 +69,9 @@ function ProductDetail({ id }: { id: string | undefined }) {
   const imageRef = useRef<HTMLImageElement>(null)
   const tilt = useTilt(6)
   const addToCart = useAddToCart()
+  const inCart = useCartStore(
+    (state) => state.items.find((item) => item.id === productId)?.quantity ?? 0,
+  )
 
   useEffect(() => {
     if (!added) return
@@ -102,6 +106,9 @@ function ProductDetail({ id }: { id: string | undefined }) {
   const discount = Math.round(product.discountPercentage)
   const reviews = product.reviews ?? []
   const outOfStock = product.stock < 1
+  const available = Math.max(0, product.stock - inCart)
+  const maxedOut = !outOfStock && available === 0
+  const qty = Math.min(quantity, Math.max(available, 1))
 
   return (
     <article className="mx-auto max-w-6xl px-4 pt-8 pb-24 sm:px-6">
@@ -154,7 +161,7 @@ function ProductDetail({ id }: { id: string | undefined }) {
                     onClick={() => setSelected(index)}
                     aria-label={`Ver imagen ${index + 1}`}
                     aria-pressed={index === selected}
-                    className={`relative size-20 rounded-[24px] bg-white transition-all hover:-translate-y-1 sm:size-[92px] ${index === selected ? 'ring-3 ring-cobalto' : ''}`}
+                    className={`relative size-20 rounded-[24px] bg-white transition-[transform,background-color,border-color,box-shadow,color] hover:-translate-y-1 sm:size-[92px] ${index === selected ? 'ring-3 ring-cobalto' : ''}`}
                   >
                     <img
                       src={src}
@@ -217,15 +224,20 @@ function ProductDetail({ id }: { id: string | undefined }) {
                 : `Quedan ${product.stock} unidades`}
           </p>
 
-          {!outOfStock ? (
+          {inCart > 0 ? (
+            <p className="mt-6 text-[15px] font-semibold text-cobalto">
+              Ya tienes {inCart} en tu nube{maxedOut ? ': es todo el stock disponible.' : '.'}
+            </p>
+          ) : null}
+          {!outOfStock && !maxedOut ? (
             <div className="mt-8">
               <p id="cantidad-label" className="mb-2 text-[15px] font-semibold text-gris">
                 Cantidad
               </p>
               <QuantityStepper
-                value={quantity}
-                max={product.stock}
-                onChange={(value) => setQuantity(Math.min(Math.max(value, 1), product.stock))}
+                value={qty}
+                max={available}
+                onChange={(value) => setQuantity(Math.min(Math.max(value, 1), available))}
                 label="Cantidad"
                 size="lg"
               />
@@ -234,9 +246,12 @@ function ProductDetail({ id }: { id: string | undefined }) {
 
           <motion.button
             type="button"
-            disabled={outOfStock}
+            disabled={outOfStock || maxedOut}
             onClick={() => {
-              if (addToCart(product, quantity, imageRef.current)) setAdded(true)
+              if (addToCart(product, qty, imageRef.current)) {
+                setAdded(true)
+                setQuantity(1)
+              }
             }}
             className={`mt-8 flex h-[76px] w-full max-w-[540px] items-center justify-center gap-3 rounded-full text-xl font-semibold transition-colors disabled:bg-gris-claro ${added ? 'bg-amarillo text-noche shadow-[0_16px_32px_rgba(245,239,157,0.7)]' : 'bg-cobalto text-white shadow-[0_16px_32px_rgba(36,71,238,0.4)] hover:bg-cobalto-hondo'}`}
             whileHover={{ scale: 1.02 }}
@@ -250,7 +265,13 @@ function ProductDetail({ id }: { id: string | undefined }) {
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: -16, opacity: 0 }}
               >
-                {outOfStock ? 'Agotado' : added ? '¡Va en tu nube!' : 'Agregar al carrito'}
+                {outOfStock
+                  ? 'Agotado'
+                  : added
+                    ? '¡Va en tu nube!'
+                    : maxedOut
+                      ? 'Sin más unidades disponibles'
+                      : 'Agregar al carrito'}
               </motion.span>
             </AnimatePresence>
           </motion.button>

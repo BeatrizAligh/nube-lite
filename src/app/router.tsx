@@ -8,6 +8,7 @@ export const router = createBrowserRouter([
   {
     element: <Layout />,
     errorElement: <RouteError />,
+    hydrateFallbackElement: <div className="min-h-dvh" aria-hidden="true" />,
     children: [
       { path: '/', element: <Navigate to="/productos" replace /> },
       { path: '/productos', element: <CatalogPage /> },

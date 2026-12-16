@@ -27,7 +27,7 @@ function Footer() {
             Tienda ficticia para una prueba técnica. Productos y precios de DummyJSON.
           </p>
         </div>
-        <Bruma pose="saludo" className="mx-auto w-40 md:w-52" />
+        <Bruma still pose="saludo" className="mx-auto w-40 md:w-52" />
       </div>
     </footer>
   )
