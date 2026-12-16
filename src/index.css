@@ -170,3 +170,18 @@ html {
   border-radius: 999px;
   background: linear-gradient(180deg, var(--color-cobalto), var(--color-amarillo-vivo));
 }
+
+@keyframes deriva {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(60px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*='animate-[deriva'] {
+    animation: none !important;
+  }
+}
